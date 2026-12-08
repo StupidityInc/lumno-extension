@@ -1422,7 +1422,7 @@
     "message": "Taschenrechner"
   },
   "settings_quick_answers_calculator_help": {
-    "message": "Probiere (6 * 9) + 1."
+    "message": "Probiere sqrt(3^2 + 4^2)."
   },
   "settings_quick_answers_units": {
     "message": "Einheiten umrechnen"

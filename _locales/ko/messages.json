@@ -1422,7 +1422,7 @@
     "message": "계산기"
   },
   "settings_quick_answers_calculator_help": {
-    "message": "(6 * 9) + 1을 입력해 보세요."
+    "message": "sqrt(3^2 + 4^2)을 입력해 보세요."
   },
   "settings_quick_answers_units": {
     "message": "단위 변환"

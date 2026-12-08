@@ -1413,7 +1413,7 @@
     "message": "計算機"
   },
   "settings_quick_answers_calculator_help": {
-    "message": "試試 (6 * 9) + 1。"
+    "message": "試試 sqrt(3^2 + 4^2)。"
   },
   "settings_quick_answers_units": {
     "message": "單位換算"

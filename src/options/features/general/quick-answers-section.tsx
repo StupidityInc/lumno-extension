@@ -21,7 +21,7 @@ export function QuickAnswersSection() {
       setting: quickAnswerCalculator,
       checked: useSetting(settingsStore, quickAnswerCalculator),
       title: t('settings_quick_answers_calculator', 'Calculator'),
-      description: t('settings_quick_answers_calculator_help', 'Try (6 * 9) + 1.')
+      description: t('settings_quick_answers_calculator_help', 'Try sqrt(3^2 + 4^2).')
     },
     {
       setting: quickAnswerColor,

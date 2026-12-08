@@ -1422,7 +1422,7 @@
     "message": "Калькулятор"
   },
   "settings_quick_answers_calculator_help": {
-    "message": "Попробуйте (6 * 9) + 1."
+    "message": "Попробуйте sqrt(3^2 + 4^2)."
   },
   "settings_quick_answers_units": {
     "message": "Перевод единиц"

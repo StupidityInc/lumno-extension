@@ -1422,7 +1422,7 @@
     "message": "電卓"
   },
   "settings_quick_answers_calculator_help": {
-    "message": "(6 * 9) + 1 を試してください。"
+    "message": "sqrt(3^2 + 4^2) を試してください。"
   },
   "settings_quick_answers_units": {
     "message": "単位換算"

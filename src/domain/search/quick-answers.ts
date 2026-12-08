@@ -11,11 +11,14 @@ type QuickAnswer =
   | { kind: 'element'; value: string; elements: ReturnType<typeof findElements> };
 
 const MAX_INPUT_LENGTH = 128;
-const NUMBER_TOKEN = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
-const MATH_TOKEN = /\d+(?:\.\d*)?|\.\d+|[()+\-*/%]/g;
+const NUMBER_TOKEN = /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/;
+const MATH_TOKEN = /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d*)?|sqrt|abs|pi|[π.()+\-*/%^]/g;
 
-function normalizeMath(text: string): string {
-  return text.replaceAll('×', '*').replaceAll('÷', '/').replaceAll('−', '-');
+function readMathTokens(text: string): string[] | null {
+  const normalized = text.toLowerCase().replaceAll('×', '*').replaceAll('÷', '/').replaceAll('−', '-');
+  if (!/[\dπ.()+\-*/%^]/.test(normalized)) return null;
+  const tokens = normalized.match(MATH_TOKEN) ?? [];
+  return tokens.join('') === normalized.replace(/\s+/g, '') ? tokens : null;
 }
 
 // Recognize partial inputs as well, so autocomplete keeps a calculation or
@@ -24,28 +27,49 @@ function classifyQuickAnswer(text: string, options: QuickAnswerOptions): QuickAn
   if (!text || text.length > MAX_INPUT_LENGTH) return null;
   if (options.color && isColorInput(text)) return 'color';
   if (options.element && isElementInput(text)) return 'element';
-  if (options.calculator && /^[\d\s.()+\-*/%×÷−]+$/.test(text)) return 'calculator';
+  if (options.calculator && readMathTokens(text)) return 'calculator';
   return options.units && isUnitInput(text) ? 'units' : null;
 }
 
-// This grammar accepts only numeric literals, parentheses and arithmetic
-// operators. The input length also bounds the recursion in nested operands.
+// The input length bounds the recursion of this arithmetic grammar.
 function calculate(text: string): number {
-  const compact = normalizeMath(text).replace(/\s+/g, ' ');
-  const tokens = compact.match(MATH_TOKEN) ?? [];
-  if (tokens.join('') !== compact.replaceAll(' ', '')) return NaN;
+  const tokens = readMathTokens(text) ?? [];
+  if (!tokens.length) return NaN;
   let index = 0;
-  let hasOperation = false;
+  const hasOperation = tokens.length !== 1 || /[eπ]/.test(tokens[0]);
 
-  function operand(): number {
+  function primary(): number {
     const token = tokens[index++];
-    if (token === '+') return operand();
-    if (token === '-') return -operand();
-    if (token === '(') {
+    if (token === 'pi' || token === 'π') return Math.PI;
+    if (token === '(' || token === 'sqrt' || token === 'abs') {
+      if (token !== '(' && tokens[index++] !== '(') return NaN;
       const value = sum();
-      return tokens[index++] === ')' ? value : NaN;
+      if (tokens[index++] !== ')') return NaN;
+      return token === 'sqrt' ? Math.sqrt(value) : token === 'abs' ? Math.abs(value) : value;
     }
-    return token && NUMBER_TOKEN.test(token) ? Number(token) : NaN;
+    if (!token || !NUMBER_TOKEN.test(token)) return NaN;
+    const value = Number(token);
+    return Number.isFinite(value) ? value : NaN;
+  }
+
+  // The exponent may itself have a sign or a power. A leading sign applies
+  // after exponentiation, so -2^2 is -(2^2).
+  function operand(): number {
+    if (tokens[index] === '+') {
+      index++;
+      return operand();
+    }
+    if (tokens[index] === '-') {
+      index++;
+      return -operand();
+    }
+    const base = primary();
+    if (tokens[index] !== '^') return base;
+    index++;
+    const exponent = operand();
+    if (!Number.isFinite(base) || !Number.isFinite(exponent)) return NaN;
+    const value = base ** exponent;
+    return Number.isFinite(value) ? value : NaN;
   }
 
   function product(): number {
@@ -55,7 +79,6 @@ function calculate(text: string): number {
       if (operator !== '*' && operator !== '/' && operator !== '%') return value;
       index++;
       const right = operand();
-      hasOperation = true;
       value = operator === '*' ? value * right : operator === '/' ? value / right : value % right;
       if (!Number.isFinite(value)) return NaN;
     }
@@ -66,8 +89,8 @@ function calculate(text: string): number {
     while (tokens[index] === '+' || tokens[index] === '-') {
       const operator = tokens[index++];
       const right = product();
-      hasOperation = true;
       value = operator === '+' ? value + right : value - right;
+      if (!Number.isFinite(value)) return NaN;
     }
     return value;
   }

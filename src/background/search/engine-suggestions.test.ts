@@ -113,7 +113,10 @@ describe('remote suggestion requests', () => {
     });
     await requestSuggestions(worker, { action: 'getSearchSuggestions', context: 'newtab', query: '(6 *' });
     await wait(150);
-    for (const query of ['(6 * 9) + 1', '#abcdef', 'rgb(10, 20, 30)', 'hsl(120 100% 50%)', 'hwb(120 0% 0%)', '5 km to mi', '72°F to C', 'element Fe', 'garden tools']) {
+    for (const query of [
+      '(6 * 9) + 1', '2^', 'sqrt(3^2 + 4^2)', '1e-3 * pi', '#abcdef', 'rgb(10, 20, 30)',
+      'hsl(120 100% 50%)', 'hwb(120 0% 0%)', '5 km to mi', '72°F to C', 'element Fe', 'garden tools'
+    ]) {
       await requestSuggestions(worker, { action: 'getSearchEngineSuggestions', context: 'newtab', query });
     }
     expect(queries).toEqual(['garden tools']);

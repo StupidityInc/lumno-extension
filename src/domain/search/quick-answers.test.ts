@@ -8,12 +8,22 @@ describe('quick answers', () => {
     ['(6 * 9) + 1', '55'],
     ['1 + 2 × (3 − -4)', '15'],
     ['.1 + 0.2', '0.3'],
-    ['13 % 5', '3']
+    ['13 % 5', '3'],
+    ['2^3^2', '512'],
+    ['-2^2', '-4'],
+    ['(-2)^2', '4'],
+    ['2^-3', '0.125'],
+    ['sqrt(3^2 + 4^2) + abs(-2)', '7'],
+    ['2 * π', '6.28318530718'],
+    ['2E3 + 1e-2', '2000.01']
   ])('calculates %s', (query, value) => {
     expect(getQuickAnswer(query, enabled)).toEqual({ kind: 'calculator', value });
   });
 
-  it.each(['2*(3+4', '1/(1/0)', '1 + 2 3', '2**4', '123', '2 + alert(1)', '9'.repeat(129)])('leaves %s without an answer', (query) => {
+  it.each([
+    '2*(3+4', '1/(1/0)', '1 + 2 3', '2**4', '123', '2 + alert(1)', '9'.repeat(129),
+    '2^', '2^+^3', 'sqrt(-1)^0', '1 / 2^1024', '1e999^0', 'sqrt 4', 'pi', '2e+'
+  ])('leaves %s without an answer', (query) => {
     expect(getQuickAnswer(query, enabled)).toBeNull();
   });
 
@@ -69,6 +79,9 @@ describe('quick answers', () => {
     const calculatorOnly = { calculator: true, color: false, units: false, element: false };
     expect(classifyQuickAnswer('#abc', calculatorOnly)).toBeNull();
     expect(classifyQuickAnswer('5 km to mi', calculatorOnly)).toBeNull();
-    expect(classifyQuickAnswer('2+2', calculatorOnly)).toBe('calculator');
+    for (const query of ['2+2', '2^', 'sqrt(1e-']) {
+      expect(classifyQuickAnswer(query, calculatorOnly)).toBe('calculator');
+    }
+    expect(classifyQuickAnswer('raspberry pi', calculatorOnly)).toBeNull();
   });
 });
