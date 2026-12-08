@@ -256,19 +256,22 @@ describe('Options page storage wiring', () => {
     expect(trigger.textContent).toContain('RGB');
   });
 
-  it('saves the default unit system for quick conversions', async () => {
-    const chrome = await bootOptionsPage({}, { [SETTINGS.quickAnswerUnits.key]: true });
-    const key = SETTINGS.quickAnswerUnitPreference.key;
+  it.each([
+    [SETTINGS.quickAnswerUnits, SETTINGS.quickAnswerUnitPreference, 'Automatic', 'metric', 'Metric'],
+    [SETTINGS.quickAnswerElement, SETTINGS.quickAnswerElementMassUnit, 'g/mol', 'u', 'u']
+  ] as const)('saves Quick Answers preferences', async (feature, setting, initial, next, label) => {
+    const chrome = await bootOptionsPage({}, { [feature.key]: true });
+    const key = setting.key;
     const trigger = getTag(document, `[data-select="${key}"] ._x_extension_select_trigger_2024_unique_`, 'button');
-    expect(trigger.textContent).toContain('Automatic');
+    expect(trigger.textContent).toContain(initial);
     await act(async () => { trigger.click(); });
-    const metric = getElement(document, `#${key}_control_menu [role="option"][data-value="metric"]`);
+    const option = getElement(document, `#${key}_control_menu [role="option"][data-value="${next}"]`);
     await act(async () => {
-      metric.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
-      metric.click();
+      option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+      option.click();
     });
-    await vi.waitFor(() => expect(chrome.storage.local.values[key]).toBe('metric'));
-    expect(trigger.textContent).toContain('Metric');
+    await vi.waitFor(() => expect(chrome.storage.local.values[key]).toBe(next));
+    expect(trigger.textContent).toContain(label);
   });
 
   it('pauses the marked settings from the Fork features tab and preserves their values', async () => {

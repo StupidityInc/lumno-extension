@@ -46,6 +46,11 @@ export const quickAnswerUnitPreference = defineSetting({
   key: '_x_extension_quick_answer_unit_preference_2026_unique_', area: 'device', schema: oneOf(UNIT_PREFERENCES, 'automatic')
 });
 
+export const QUICK_ANSWER_ELEMENT_MASS_UNITS = ['g/mol', 'u'] as const;
+export const quickAnswerElementMassUnit = defineSetting({
+  key: '_x_extension_quick_answer_element_mass_unit_2026_unique_', area: 'device', schema: oneOf(QUICK_ANSWER_ELEMENT_MASS_UNITS, 'g/mol')
+});
+
 export const QUICK_ANSWER_SETTINGS = [quickAnswerCalculator, quickAnswerColor, quickAnswerUnits, quickAnswerElement] as const;
 
 export function getQuickAnswerOptions(settings: { get<T>(setting: Setting<T>): T }): QuickAnswerOptions {

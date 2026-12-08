@@ -5,7 +5,7 @@ import { getQuickAnswer, type QuickAnswer } from '../../../domain/search/quick-a
 import { motionEffectsEnabled } from '../../../domain/settings/appearance';
 import {
   forkFeaturesEnabled, quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview,
-  quickAnswerElement, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
+  quickAnswerElement, quickAnswerElementMassUnit, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
 } from '../../../domain/settings/fork';
 import type { SettingsStore } from '../../../platform/settings-store';
 import type { SearchQuery } from '../../search-panel/search-query';
@@ -37,7 +37,34 @@ function QuickAnswerValue({ answer, colorPreview }: { answer: QuickAnswer; color
   );
 }
 
-function AnswerDetails({ answer, t }: { answer: Exclude<QuickAnswer, { kind: 'calculator' }>; t: QuickAnswerConfig['t'] }) {
+function ElementDetails({ answer, config }: { answer: Extract<QuickAnswer, { kind: 'element' }>; config: QuickAnswerConfig }) {
+  const { settings, t } = config;
+  const massUnit = useSetting(settings, quickAnswerElementMassUnit);
+  const massLabel = massUnit === 'u'
+    ? t('search_quick_answer_atomic_mass', 'Atomic mass')
+    : t('search_quick_answer_molar_mass', 'Molar mass');
+  const phaseLabels = {
+    solid: t('search_quick_answer_phase_solid', 'Solid'),
+    liquid: t('search_quick_answer_phase_liquid', 'Liquid'),
+    gas: t('search_quick_answer_phase_gas', 'Gas')
+  };
+  return <table className="x-lumno-quick-answer__elements" dir="ltr">
+    <thead><tr>
+      <th scope="col">{t('search_quick_answer_element', 'Element')}</th>
+      <th scope="col">{t('search_quick_answer_atomic_number', 'Atomic number')}</th>
+      <th scope="col">{massLabel} ({massUnit})</th>
+      <th scope="col">{t('search_quick_answer_phase', 'Phase')} (25 °C)</th>
+    </tr></thead>
+    <tbody>{answer.elements.map(({ symbol, name, number, atomicWeight, phase }) => <tr key={symbol}>
+      <th scope="row"><strong>{symbol}</strong> {name}</th>
+      <td>{number}</td>
+      <td>{atomicWeight ?? '—'}</td>
+      <td>{phase ? phaseLabels[phase] : '—'}</td>
+    </tr>)}</tbody>
+  </table>;
+}
+
+function AnswerDetails({ answer, config }: { answer: Exclude<QuickAnswer, { kind: 'calculator' }>; config: QuickAnswerConfig }) {
   if (answer.kind === 'units') {
     return <dl className="x-lumno-quick-answer__list" dir="ltr">
       <dt>{answer.source}</dt>
@@ -56,12 +83,7 @@ function AnswerDetails({ answer, t }: { answer: Exclude<QuickAnswer, { kind: 'ca
       </dl>
     </div>;
   }
-  return <table className="x-lumno-quick-answer__elements" dir="ltr">
-    <thead><tr><th scope="col">{t('search_quick_answer_element', 'Element')}</th><th scope="col">{t('search_quick_answer_atomic_number', 'Atomic number')}</th></tr></thead>
-    <tbody>{answer.elements.map(({ symbol, name, number }) => <tr key={symbol}>
-      <td><strong>{symbol}</strong> {name}</td><td>{number}</td>
-    </tr>)}</tbody>
-  </table>;
+  return <ElementDetails answer={answer} config={config} />;
 }
 
 function ExpandableAnswer({ answer, config, size, colorPreview, autoDetails }: {
@@ -91,7 +113,7 @@ function ExpandableAnswer({ answer, config, size, colorPreview, autoDetails }: {
     </button>
     {open && createPortal(
       <div className="x-lumno-quick-answer__panel" data-kind={answer.kind} data-size={size} id={panelId} key={size}>
-        <AnswerDetails answer={answer} t={config.t} />
+        <AnswerDetails answer={answer} config={config} />
       </div>,
       config.detailsHost
     )}

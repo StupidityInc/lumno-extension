@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   forkFeaturesEnabled, quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview,
-  quickAnswerElement, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
+  quickAnswerElement, quickAnswerElementMassUnit, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
 } from '../../../src/domain/settings/fork';
 import { SURFACES, openSearchSurface } from './surfaces';
 
@@ -52,11 +52,24 @@ describe.each(SURFACES)('%s quick answers', (name) => {
 
     await surface.type('element Fe');
     expect(details()).toBeNull();
-    expect(trigger()?.querySelector('output')?.textContent).toBe('Fe · Iron');
+    expect(trigger()?.querySelector('output')?.textContent).toBe('#26 · Fe · Iron');
     const element = trigger();
     if (!element) throw new Error('Element preview did not load');
     surface.click(element);
-    expect(details()?.querySelector('tbody td:last-child')?.textContent).toBe('26');
+    expect(details()?.querySelector('thead')?.textContent).toContain('Molar mass (g/mol)');
+    expect(Array.from(details()?.querySelectorAll('tbody td') ?? [], (cell) => cell.textContent)).toEqual(['26', '55.845', 'Solid']);
+  });
+
+  it('shows only the exact element and uses the selected mass unit', async () => {
+    const surface = await openSearchSurface(name, { local: {
+      [quickAnswerElement.key]: true, [quickAnswerElementMassUnit.key]: 'u', [quickAnswerAutoDetails.key]: true
+    } });
+    await surface.type('element 1');
+    expect(surface.root().querySelector('output[data-quick-answer="element"]')?.textContent).toBe('#1 · H · Hydrogen');
+    const table = surface.root().querySelector('.x-lumno-quick-answer__elements');
+    expect(table?.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(table?.querySelector('thead')?.textContent).toContain('Atomic mass (u)');
+    expect(Array.from(table?.querySelectorAll('tbody td') ?? [], (cell) => cell.textContent)).toEqual(['1', '1.0080', 'Gas']);
   });
 
   it('automatically opens the color swatch and honors the chosen inline format', async () => {

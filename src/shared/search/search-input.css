@@ -213,9 +213,12 @@
 
 .x-lumno-quick-answer__elements { border-collapse: collapse; width: 100%; white-space: normal; text-align: start; }
 .x-lumno-quick-answer__elements th,
-.x-lumno-quick-answer__elements td { padding: 4px; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
-.x-lumno-quick-answer__elements th:last-child,
-.x-lumno-quick-answer__elements td:last-child { text-align: end; }
+.x-lumno-quick-answer__elements td {
+  padding: 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  overflow-wrap: anywhere;
+}
+.x-lumno-quick-answer__elements th[scope="row"] { font-weight: inherit; }
 
 @media (prefers-reduced-motion: no-preference) {
   .x-lumno-quick-answer[data-motion="true"] .x-lumno-quick-answer__output {

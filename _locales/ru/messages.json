@@ -1446,7 +1446,7 @@
     "message": "Поиск элементов"
   },
   "settings_quick_answers_element_help": {
-    "message": "Экспериментальная функция. Введите element Fe, element oxygen или element 26, чтобы увидеть символы и атомные номера."
+    "message": "Введите element Fe, element oxygen или element 26. Откройте подробности, чтобы увидеть массу и состояние."
   },
   "settings_quick_answers_size": {
     "message": "Размер предпросмотра"
@@ -1480,6 +1480,27 @@
   },
   "search_quick_answer_element": {
     "message": "Элемент"
+  },
+  "settings_quick_answers_element_mass_unit": {
+    "message": "Единица массы элемента"
+  },
+  "search_quick_answer_atomic_mass": {
+    "message": "Атомная масса"
+  },
+  "search_quick_answer_molar_mass": {
+    "message": "Молярная масса"
+  },
+  "search_quick_answer_phase": {
+    "message": "Состояние"
+  },
+  "search_quick_answer_phase_solid": {
+    "message": "Твёрдое"
+  },
+  "search_quick_answer_phase_liquid": {
+    "message": "Жидкое"
+  },
+  "search_quick_answer_phase_gas": {
+    "message": "Газообразное"
   },
   "search_quick_answer_atomic_number": {
     "message": "Атомный номер"

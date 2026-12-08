@@ -28,7 +28,7 @@ import {
   siteSearchAutocompleteEnabled
 } from '../../../domain/settings/search';
 import { SettingRows } from '../../react/setting-rows';
-import { QUICK_ANSWER_SETTINGS, quickAnswerAutoDetails, quickAnswerColorPreview, quickAnswerSize, quickAnswerUnitPreference } from '../../../domain/settings/fork';
+import { QUICK_ANSWER_SETTINGS, quickAnswerAutoDetails, quickAnswerColorPreview, quickAnswerElementMassUnit, quickAnswerSize, quickAnswerUnitPreference } from '../../../domain/settings/fork';
 import { GeneralFeaturesSection } from './features-section';
 import { GeneralGlobalSection } from './global-section';
 import { GeneralNewtabSection } from './newtab-section';
@@ -62,6 +62,7 @@ export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   quickAnswerColorPreview,
   quickAnswerAutoDetails,
   quickAnswerUnitPreference,
+  quickAnswerElementMassUnit,
   faviconEnhancedFetchEnabled,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,

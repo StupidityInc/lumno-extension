@@ -1446,7 +1446,7 @@
     "message": "원소 검색"
   },
   "settings_quick_answers_element_help": {
-    "message": "실험 기능입니다. element Fe, element oxygen, element 26을 입력하면 원소 기호와 원자 번호를 볼 수 있습니다."
+    "message": "element Fe, element oxygen 또는 element 26을 입력하세요. 상세 정보를 열면 질량과 상태를 볼 수 있습니다."
   },
   "settings_quick_answers_size": {
     "message": "미리보기 크기"
@@ -1480,6 +1480,27 @@
   },
   "search_quick_answer_element": {
     "message": "원소"
+  },
+  "settings_quick_answers_element_mass_unit": {
+    "message": "원소 질량 단위"
+  },
+  "search_quick_answer_atomic_mass": {
+    "message": "원자 질량"
+  },
+  "search_quick_answer_molar_mass": {
+    "message": "몰 질량"
+  },
+  "search_quick_answer_phase": {
+    "message": "상태"
+  },
+  "search_quick_answer_phase_solid": {
+    "message": "고체"
+  },
+  "search_quick_answer_phase_liquid": {
+    "message": "액체"
+  },
+  "search_quick_answer_phase_gas": {
+    "message": "기체"
   },
   "search_quick_answer_atomic_number": {
     "message": "원자 번호"

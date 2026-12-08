@@ -73,13 +73,21 @@ describe('quick answers', () => {
   });
 
   it('finds elements by symbol, number or name prefix once the keyword is typed', () => {
-    const iron = { symbol: 'Fe', name: 'Iron', number: 26 };
+    const iron = { symbol: 'Fe', name: 'Iron', number: 26, atomicWeight: '55.845', phase: 'solid' };
     for (const query of ['element Fe', 'element 26', 'element iro']) {
-      const answer = getQuickAnswer(query, enabled);
-      expect(answer?.kind === 'element' && answer.elements[0]).toEqual(iron);
+      expect(getQuickAnswer(query, enabled)).toEqual({ kind: 'element', value: '#26 · Fe · Iron', elements: [iron] });
     }
-    expect(getQuickAnswer('element Ir', enabled)).toMatchObject({ kind: 'element', value: 'Ir · Iridium' });
-    expect(getQuickAnswer('element 118', enabled)).toMatchObject({ kind: 'element', value: 'Og · Oganesson' });
+    expect(getQuickAnswer('element Ir', enabled)).toMatchObject({ kind: 'element', value: '#77 · Ir · Iridium' });
+    expect(getQuickAnswer('element 1', enabled)).toMatchObject({
+      kind: 'element', value: '#1 · H · Hydrogen', elements: [{ number: 1, atomicWeight: '1.0080', phase: 'gas' }]
+    });
+    expect(getQuickAnswer('element aluminum', enabled)).toMatchObject({ elements: [{ number: 13 }] });
+    expect(getQuickAnswer('element ch', enabled)).toMatchObject({ elements: [{ number: 17 }, { number: 24 }] });
+    expect(getQuickAnswer('element bromine', enabled)).toMatchObject({ elements: [{ number: 35, phase: 'liquid' }] });
+    expect(getQuickAnswer('element 118', enabled)).toMatchObject({
+      value: '#118 · Og · Oganesson', elements: [{ number: 118, atomicWeight: null, phase: null }]
+    });
+    expect(getQuickAnswer('element 119', enabled)).toBeNull();
     expect(getQuickAnswer('Fe', enabled)).toBeNull();
   });
 

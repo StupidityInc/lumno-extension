@@ -1446,7 +1446,7 @@
     "message": "元素検索"
   },
   "settings_quick_answers_element_help": {
-    "message": "試験機能です。element Fe、element oxygen、element 26 などで元素記号と原子番号を検索できます。"
+    "message": "element Fe、element oxygen、element 26 などを入力してください。詳細を開くと質量と状態を確認できます。"
   },
   "settings_quick_answers_size": {
     "message": "プレビューサイズ"
@@ -1480,6 +1480,27 @@
   },
   "search_quick_answer_element": {
     "message": "元素"
+  },
+  "settings_quick_answers_element_mass_unit": {
+    "message": "元素の質量単位"
+  },
+  "search_quick_answer_atomic_mass": {
+    "message": "原子質量"
+  },
+  "search_quick_answer_molar_mass": {
+    "message": "モル質量"
+  },
+  "search_quick_answer_phase": {
+    "message": "状態"
+  },
+  "search_quick_answer_phase_solid": {
+    "message": "固体"
+  },
+  "search_quick_answer_phase_liquid": {
+    "message": "液体"
+  },
+  "search_quick_answer_phase_gas": {
+    "message": "気体"
   },
   "search_quick_answer_atomic_number": {
     "message": "原子番号"

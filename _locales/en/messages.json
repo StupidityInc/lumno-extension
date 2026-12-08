@@ -1446,7 +1446,7 @@
     "message": "Element lookup"
   },
   "settings_quick_answers_element_help": {
-    "message": "Experimental. Type element Fe, element oxygen, or element 26 for symbols and atomic numbers."
+    "message": "Type element Fe, element oxygen, or element 26. Open the details for mass and phase."
   },
   "settings_quick_answers_size": {
     "message": "Preview size"
@@ -1480,6 +1480,27 @@
   },
   "search_quick_answer_element": {
     "message": "Element"
+  },
+  "settings_quick_answers_element_mass_unit": {
+    "message": "Element mass unit"
+  },
+  "search_quick_answer_atomic_mass": {
+    "message": "Atomic mass"
+  },
+  "search_quick_answer_molar_mass": {
+    "message": "Molar mass"
+  },
+  "search_quick_answer_phase": {
+    "message": "Phase"
+  },
+  "search_quick_answer_phase_solid": {
+    "message": "Solid"
+  },
+  "search_quick_answer_phase_liquid": {
+    "message": "Liquid"
+  },
+  "search_quick_answer_phase_gas": {
+    "message": "Gas"
   },
   "search_quick_answer_atomic_number": {
     "message": "Atomic number"

@@ -117,7 +117,7 @@ function getQuickAnswer(input: string, options: QuickAnswerOptions, unitPreferen
   if (kind === 'element') {
     const elements = findElements(text);
     const first = elements[0];
-    return first ? { kind, value: `${first.symbol} · ${first.name}`, elements } : null;
+    return first ? { kind, value: `#${first.number} · ${first.symbol} · ${first.name}`, elements } : null;
   }
   return null;
 }

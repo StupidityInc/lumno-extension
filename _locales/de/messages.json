@@ -1446,7 +1446,7 @@
     "message": "Elemente nachschlagen"
   },
   "settings_quick_answers_element_help": {
-    "message": "Experimentell. Gib element Fe, element oxygen oder element 26 für Symbole und Ordnungszahlen ein."
+    "message": "Gib element Fe, element oxygen oder element 26 ein. Öffne die Details für Masse und Aggregatzustand."
   },
   "settings_quick_answers_size": {
     "message": "Vorschaugröße"
@@ -1480,6 +1480,27 @@
   },
   "search_quick_answer_element": {
     "message": "Element"
+  },
+  "settings_quick_answers_element_mass_unit": {
+    "message": "Masseneinheit für Elemente"
+  },
+  "search_quick_answer_atomic_mass": {
+    "message": "Atommasse"
+  },
+  "search_quick_answer_molar_mass": {
+    "message": "Molmasse"
+  },
+  "search_quick_answer_phase": {
+    "message": "Aggregatzustand"
+  },
+  "search_quick_answer_phase_solid": {
+    "message": "Fest"
+  },
+  "search_quick_answer_phase_liquid": {
+    "message": "Flüssig"
+  },
+  "search_quick_answer_phase_gas": {
+    "message": "Gasförmig"
   },
   "search_quick_answer_atomic_number": {
     "message": "Ordnungszahl"

@@ -1437,7 +1437,7 @@
     "message": "元素查詢"
   },
   "settings_quick_answers_element_help": {
-    "message": "實驗功能。輸入 element Fe、element oxygen 或 element 26 查看元素符號和原子序。"
+    "message": "輸入 element Fe、element oxygen 或 element 26。開啟詳細資訊即可查看質量與物態。"
   },
   "settings_quick_answers_size": {
     "message": "預覽大小"
@@ -1471,6 +1471,27 @@
   },
   "search_quick_answer_element": {
     "message": "元素"
+  },
+  "settings_quick_answers_element_mass_unit": {
+    "message": "元素質量單位"
+  },
+  "search_quick_answer_atomic_mass": {
+    "message": "原子質量"
+  },
+  "search_quick_answer_molar_mass": {
+    "message": "莫耳質量"
+  },
+  "search_quick_answer_phase": {
+    "message": "物態"
+  },
+  "search_quick_answer_phase_solid": {
+    "message": "固態"
+  },
+  "search_quick_answer_phase_liquid": {
+    "message": "液態"
+  },
+  "search_quick_answer_phase_gas": {
+    "message": "氣態"
   },
   "search_quick_answer_atomic_number": {
     "message": "原子序"

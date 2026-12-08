@@ -1446,7 +1446,7 @@
     "message": "Consulta de elementos"
   },
   "settings_quick_answers_element_help": {
-    "message": "Experimental. Digite element Fe, element oxygen ou element 26 para ver símbolos e números atômicos."
+    "message": "Digite element Fe, element oxygen ou element 26. Abra os detalhes para ver a massa e o estado."
   },
   "settings_quick_answers_size": {
     "message": "Tamanho da prévia"
@@ -1480,6 +1480,27 @@
   },
   "search_quick_answer_element": {
     "message": "Elemento"
+  },
+  "settings_quick_answers_element_mass_unit": {
+    "message": "Unidade de massa do elemento"
+  },
+  "search_quick_answer_atomic_mass": {
+    "message": "Massa atômica"
+  },
+  "search_quick_answer_molar_mass": {
+    "message": "Massa molar"
+  },
+  "search_quick_answer_phase": {
+    "message": "Estado"
+  },
+  "search_quick_answer_phase_solid": {
+    "message": "Sólido"
+  },
+  "search_quick_answer_phase_liquid": {
+    "message": "Líquido"
+  },
+  "search_quick_answer_phase_gas": {
+    "message": "Gasoso"
   },
   "search_quick_answer_atomic_number": {
     "message": "Número atômico"

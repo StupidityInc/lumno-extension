@@ -1,7 +1,8 @@
 import { UNIT_PREFERENCES } from '../../../domain/search/quick-answer-units';
 import {
-  forkFeaturesEnabled, QUICK_ANSWER_COLOR_PREVIEWS, QUICK_ANSWER_SIZES, quickAnswerAutoDetails, quickAnswerCalculator,
-  quickAnswerColor, quickAnswerColorPreview, quickAnswerElement, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
+  forkFeaturesEnabled, QUICK_ANSWER_COLOR_PREVIEWS, QUICK_ANSWER_ELEMENT_MASS_UNITS, QUICK_ANSWER_SIZES,
+  quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview, quickAnswerElement,
+  quickAnswerElementMassUnit, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
 } from '../../../domain/settings/fork';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useMessages, useOptionsPage } from '../../app/context';
@@ -18,6 +19,8 @@ export function QuickAnswersSection() {
   const colorsEnabled = useSetting(settingsStore, quickAnswerColor);
   const unitsEnabled = useSetting(settingsStore, quickAnswerUnits);
   const unitPreference = useSetting(settingsStore, quickAnswerUnitPreference);
+  const elementsEnabled = useSetting(settingsStore, quickAnswerElement);
+  const elementMassUnit = useSetting(settingsStore, quickAnswerElementMassUnit);
   const unitLabels = {
     automatic: t('settings_quick_answers_default_units_automatic', 'Automatic'),
     metric: t('settings_quick_answers_default_units_metric', 'Metric'),
@@ -48,9 +51,9 @@ export function QuickAnswersSection() {
     },
     {
       setting: quickAnswerElement,
-      checked: useSetting(settingsStore, quickAnswerElement),
+      checked: elementsEnabled,
       title: t('settings_quick_answers_element', 'Element lookup'),
-      description: t('settings_quick_answers_element_help', 'Experimental. Type element Fe, element oxygen, or element 26 for symbols and atomic numbers.')
+      description: t('settings_quick_answers_element_help', 'Type element Fe, element oxygen, or element 26. Open the details for mass and phase.')
     },
     {
       setting: quickAnswerAutoDetails,
@@ -114,6 +117,19 @@ export function QuickAnswersSection() {
         }} options={{
           getViewportTopInset,
           onSelect: (value) => saveSetting(settingsStore, quickAnswerUnitPreference, quickAnswerUnitPreference.parse(value))
+        }} />
+      </div>
+      <div className="_x_extension_setting_row_2024_unique_ _x_extension_setting_row_compact_2024_unique_">
+        <SettingTitle id="lumno-quick-answer-element-mass-title" title={t('settings_quick_answers_element_mass_unit', 'Element mass unit')} />
+        <SettingSelect model={{
+          id: quickAnswerElementMassUnit.key,
+          labelledBy: 'lumno-quick-answer-element-mass-title',
+          disabled: !enabled || !elementsEnabled,
+          value: elementMassUnit,
+          items: QUICK_ANSWER_ELEMENT_MASS_UNITS.map((value) => ({ value, label: value, labelKey: '' }))
+        }} options={{
+          getViewportTopInset,
+          onSelect: (value) => saveSetting(settingsStore, quickAnswerElementMassUnit, quickAnswerElementMassUnit.parse(value))
         }} />
       </div>
     </section>
