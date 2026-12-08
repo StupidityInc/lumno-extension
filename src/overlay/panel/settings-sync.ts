@@ -1,3 +1,4 @@
+import { forkFeaturesEnabled } from '../../domain/settings/fork';
 import type { OverlayThemeMode } from './overlay-theme-mode';
 import type { OverlayTab } from '../../domain/messages';
 import { simpleModeEnabled, themeMode } from '../../domain/settings/appearance';
@@ -22,6 +23,7 @@ import {
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   getShownSearchResultSourceTypes,
   searchResultPriority,
+  searchSwitchSuggestionsEnabled,
   tabRankScoreDebug
 } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
@@ -127,9 +129,9 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   searchEngine.store.subscribe(refreshOverlaySuggestionsFromLastResponse);
 
   settings.follow([searchResultPriority, searchBlacklist, overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
-  settings.follow(searchAutocompleteProvider, () => {
+  settings.follow([forkFeaturesEnabled, searchAutocompleteProvider, searchSwitchSuggestionsEnabled], () => {
     searchResults.setLastEngineResponse([]);
-    if (searchQuery.text) {
+    if (searchQuery.text && !searchMode.openTabs) {
       requestOverlaySearchSuggestions(searchQuery.text);
     }
   });
@@ -159,11 +161,11 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     }
   });
 
-  settings.follow(overlayOpenTabsDefaultVisible, () => {
+  settings.follow([overlayOpenTabsDefaultVisible, searchSwitchSuggestionsEnabled], () => {
     if (searchQuery.text || searchMode.openTabs) {
       return;
     }
-    if (settings.get(overlayOpenTabsDefaultVisible)) {
+    if (shouldShowOpenTabsForEmptyQuery()) {
       requestTabsAndRender('');
     } else {
       clearDefaultOpenTabsSuggestions();
@@ -172,7 +174,7 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
 
   // The listed tabs come back in the new order from the worker.
   settings.follow(overlayOpenTabsOrder, () => {
-    if (!searchQuery.text && (searchMode.openTabs || settings.get(overlayOpenTabsDefaultVisible))) {
+    if (!searchQuery.text && shouldShowOpenTabsForEmptyQuery()) {
       requestTabsAndRender('');
     }
   });

@@ -1,3 +1,4 @@
+import { enabledBundledSiteSearchSettings } from '../../fakes/site-search-settings';
 import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { createBrowserFake, type BrowserFake } from '../../fakes/browser';
@@ -44,6 +45,7 @@ function createUsedBrowser(options: PageOptions = {}): BrowserFake {
   });
   const browser = createBrowserFake({
     sync: {
+      ...enabledBundledSiteSearchSettings,
       [language.key]: options.language || 'en',
       [updateNoticeEnabled.key]: false,
       ...dismissed.sync,

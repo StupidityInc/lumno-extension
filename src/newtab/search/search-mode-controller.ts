@@ -11,7 +11,7 @@ import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { RenderSuggestions } from './search-types';
 import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
 import type { SiteSearchIconCache } from '../../shared/search/site-search-icon-cache';
-import { searchResultDisplayLimit, searchResultPriority, searchResultSourceTypes, siteSearchIconCache as siteSearchIconCacheSetting } from '../../domain/settings/search';
+import { searchResultDisplayLimit, searchResultPriority, searchResultSourceTypes, searchSwitchSuggestionsEnabled, siteSearchIconCache as siteSearchIconCacheSetting } from '../../domain/settings/search';
 import { newtabOpenInNewTab } from '../../domain/settings/newtab-page';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { SettingsStore } from '../../platform/settings-store';
@@ -114,7 +114,7 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
     throw new Error('Search input unavailable');
   }
 
-  void settings.include([searchResultPriority, searchResultSourceTypes, searchResultDisplayLimit, overlayTabPriority, newtabOpenInNewTab])
+  void settings.include([searchResultPriority, searchResultSourceTypes, searchSwitchSuggestionsEnabled, searchResultDisplayLimit, overlayTabPriority, newtabOpenInNewTab])
     .then(() => {
       if (searchQuery.text) {
         renderSuggestions(searchResults.lastResponse, searchQuery.text);

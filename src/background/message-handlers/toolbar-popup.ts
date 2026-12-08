@@ -58,7 +58,7 @@ const POPUP_MESSAGE_HANDLERS: HandlersFor<PopupAction> = Object.freeze({
   },
   popupShowPageToast(request, sender, sendResponse) {
     const tabId = request.tabId;
-    if (!pageShortcutMenuController || typeof tabId !== 'number') {
+    if (typeof tabId !== 'number') {
       sendResponse({ ok: false });
       return false;
     }
@@ -69,10 +69,6 @@ const POPUP_MESSAGE_HANDLERS: HandlersFor<PopupAction> = Object.freeze({
     return true;
   },
   popupAddPageShortcut(request, sender, sendResponse) {
-    if (!pageShortcutMenuController) {
-      sendResponse({ status: 'failed', message: '', error: true });
-      return false;
-    }
     const menu = pageShortcutMenuController;
     getPopupTargetTab(request.tabId, (tab) => {
       menu.addTabPage(tab).then(sendResponse, () => {

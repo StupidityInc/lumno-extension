@@ -174,6 +174,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     container: overlayMount.inputContainer,
     styleRoot: overlayStyleRoot,
     placeholder: t('overlay_search_placeholder', t('search_placeholder', getDefaultPlaceholderText())),
+    quickAnswer: { settings: settings.store, query: searchQuery, mode: searchMode.store, detailsHost: overlayMount.quickAnswerDetails, t },
     inputId: '_x_extension_search_input_2024_unique_',
     iconId: '_x_extension_search_icon_2024_unique_',
     containerId: '_x_extension_input_container_2024_unique_',
@@ -193,7 +194,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
       'padding-top': '0',
       'padding-bottom': '0',
       'padding-left': '50px',
-      'padding-right': '92px'
+      'padding-right': 'var(--x-lumno-search-input-padding-right, 92px)'
     },
     iconStyleOverrides: {
       left: '13px'
@@ -570,6 +571,11 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
       } else {
         modeActions.clearSiteSearch();
       }
+    }
+    const activeSite = searchMode.site;
+    if (activeSite && !isAggregateSearchProvider(activeSite) &&
+        !siteSearchCatalog.providers.some((item) => item.key === activeSite.key)) {
+      modeActions.clearSiteSearch();
     }
     if (elements.inputModeController) {
       elements.inputModeController.refreshModeMenu();

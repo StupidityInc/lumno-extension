@@ -4,6 +4,7 @@
 // its site search or local scope, or takes the inline completion.
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
 import type { SiteSearchProvider, SuggestionLike } from '../../domain/search/types';
+import { queryHtmlTag } from '../dom-lookup';
 import type { InputModeController } from '../search/search-input-mode';
 import type { SearchAutocomplete } from './autocomplete';
 import type { SearchMatching } from './matching';
@@ -107,6 +108,12 @@ class SearchTabKey {
     if (scopeTrigger && scopeTrigger.rawInput === triggerInput && scopeTrigger.scope) {
       event.preventDefault();
       return actions.activateLocalSearchScope(scopeTrigger.scope);
+    }
+    const answerDetails = input.parentElement && queryHtmlTag(input.parentElement, '[data-quick-answer-details]', 'button');
+    if (!event.shiftKey && answerDetails) {
+      event.preventDefault();
+      answerDetails.focus({ preventScroll: true });
+      return true;
     }
     event.preventDefault();
     if (!this.activateTrigger(triggerInput, getLoadedShortcutRules(), false)) {

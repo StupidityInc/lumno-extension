@@ -7,6 +7,7 @@ import type {
   SuggestionElement,
   SuggestionProvider
 } from '../../shared/react/search/suggestion-list/types';
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
 import { holdSuggestionsHeight, releaseSuggestionsHeight } from '../../shared/search/suggestions-height-layout';
 import type { AppearanceModes } from '../appearance-modes';
 import type { FormatMessage, Translate } from '../newtab-types';
@@ -505,7 +506,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
       const defaultSuggestions = [
         ...preSuggestions,
         newTabSuggestion,
-        ...suggestions
+        ...suggestions.filter((row) => row.type !== 'openTab' || settings.get(searchSwitchSuggestionsEnabled))
       ].filter((item): item is Suggestion => Boolean(item));
       let groupedDefaultSuggestions = defaultSuggestions;
       if (settings.get(searchResultPriority) !== 'search') {
@@ -805,7 +806,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
             { pendingRemote: true }
           );
         }
-        refreshTabsForSearchContext(() => {});
+        if (settings.get(searchSwitchSuggestionsEnabled)) refreshTabsForSearchContext(() => {});
         return (requestSearchFirst || immediate) ? 0 : Math.max(0, 120 - (Date.now() - requestStartedAt));
       },
       onLocalFailed() {

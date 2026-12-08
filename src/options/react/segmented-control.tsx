@@ -5,6 +5,7 @@ import type { RemixIconName } from '../../shared/ui/remix-icon';
 import { RemixIcon } from '../../shared/react/remix-icon';
 
 export interface SegmentedControlItemModel {
+  disabledReason?: string;
   iconName?: RemixIconName;
   label: string;
   labelKey: string;
@@ -31,7 +32,8 @@ export function SegmentedControl({
   onSelect(value: string): void;
 }) {
   const indicatorRef = useRef<HTMLSpanElement>(null);
-  const hasActiveItem = model.items.some((item) => item.value === model.activeValue);
+  const enabledItems = model.items.filter((item) => !item.disabledReason);
+  const tabStopValue = enabledItems.find((item) => item.value === model.activeValue)?.value ?? enabledItems[0]?.value;
   const itemSignature = model.items
     .map((item) => `${item.value}\u0000${item.label}`)
     .join('\u0001');
@@ -43,9 +45,9 @@ export function SegmentedControl({
 
   const handleKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number
+    currentValue: string
   ) => {
-    if (model.disabled || model.items.length < 2) {
+    if (model.disabled || enabledItems.length < 2) {
       return;
     }
     // Radio group keys: arrows move the selection, wrapping; Home/End jump.
@@ -57,17 +59,18 @@ export function SegmentedControl({
       return;
     }
     event.preventDefault();
+    const currentIndex = enabledItems.findIndex((item) => item.value === currentValue);
     const nextIndex = key === 'Home'
       ? 0
       : key === 'End'
-        ? model.items.length - 1
-        : (currentIndex + step + model.items.length) % model.items.length;
-    const nextItem = model.items[nextIndex];
+        ? enabledItems.length - 1
+        : (currentIndex + step + enabledItems.length) % enabledItems.length;
+    const nextItem = enabledItems[nextIndex];
     const buttonGroup = event.currentTarget.parentElement;
     onSelect(nextItem.value);
     window.requestAnimationFrame(() => {
       const buttons = (buttonGroup ? queryHtmlTags(buttonGroup, `button[${model.dataAttribute}]`, 'button') : []);
-      buttons?.[nextIndex]?.focus();
+      buttons.find((button) => button.getAttribute(model.dataAttribute) === nextItem.value)?.focus();
     });
   };
 
@@ -79,11 +82,8 @@ export function SegmentedControl({
         data-ready="false"
         ref={indicatorRef}
       />
-      {model.items.map((item, index) => {
+      {model.items.map((item) => {
         const active = item.value === model.activeValue;
-        // Roving tab stop: only the selected option (or the first, when none
-        // is selected) is in the tab order; arrows move between options.
-        const tabStop = active || (index === 0 && !hasActiveItem);
         const dataProps = {
           [model.dataAttribute]: item.value
         };
@@ -93,12 +93,14 @@ export function SegmentedControl({
             aria-checked={active}
             className="_x_extension_theme_option_2024_unique_"
             data-active={active ? 'true' : 'false'}
-            disabled={model.disabled}
+            data-permission-blocked={item.disabledReason ? 'true' : undefined}
+            disabled={model.disabled || Boolean(item.disabledReason)}
             key={item.value}
             onClick={() => onSelect(item.value)}
-            onKeyDown={(event) => handleKeyDown(event, index)}
+            onKeyDown={(event) => handleKeyDown(event, item.value)}
             role="radio"
-            tabIndex={tabStop ? 0 : -1}
+            tabIndex={item.value === tabStopValue ? 0 : -1}
+            title={item.disabledReason}
             type="button"
           >
             {item.iconName ? <RemixIcon name={item.iconName} /> : null}
@@ -118,7 +120,7 @@ export function SegmentedControl({
           value={model.activeValue}
         >
           {model.items.map((item) => (
-            <option data-i18n={item.labelKey} key={item.value} value={item.value}>
+            <option data-i18n={item.labelKey} disabled={Boolean(item.disabledReason)} key={item.value} value={item.value}>
               {item.label}
             </option>
           ))}

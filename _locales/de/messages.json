@@ -411,7 +411,7 @@
     "message": "Ausschlussregeln löschen"
   },
   "settings_search_autocomplete_provider": {
-    "message": "Anbieter für Autovervollständigung"
+    "message": "Allgemeine Suchvorschläge"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "Webanbieter erhalten Suchanfragen bereits während der Eingabe. Die Einstellung gilt nur für allgemeine Suchvorschläge."
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "Fügen Sie Websites hinzu, die in Suchergebnissen und auf der Neuer-Tab-Seite ausgeblendet werden sollen."
+  },
+  "settings_search_switch_suggestions": {
+    "message": "Vorschläge zum Tabwechsel"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "Suchquelle aktivieren"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "Wähle, welche Berechtigungen Lumno verwenden darf. Beim Einschalten kann der Browser nachfragen."
+  },
+  "settings_tab_fork": {
+    "message": "Fork-Funktionen"
+  },
+  "settings_fork_badge": {
+    "message": "Fork"
+  },
+  "settings_fork_enabled": {
+    "message": "Fork-Funktionen aktivieren"
+  },
+  "settings_privacy_browser_access": {
+    "message": "Browserberechtigungen"
+  },
+  "settings_quick_answers_title": {
+    "message": "Sofortantworten"
+  },
+  "settings_quick_answers_help": {
+    "message": "Antworten direkt bei der Eingabe in Lumno anzeigen. Die Verarbeitung erfolgt auf diesem Gerät."
+  },
+  "settings_quick_answers_calculator": {
+    "message": "Taschenrechner"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "Probiere (6 * 9) + 1."
+  },
+  "settings_quick_answers_units": {
+    "message": "Einheiten umrechnen"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "Rechne Länge, Temperatur, Masse, Volumen, Geschwindigkeit und Zeit um. Probiere 5 km oder 72 F to C."
+  },
+  "settings_quick_answers_element": {
+    "message": "Elemente nachschlagen"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "Experimentell. Gib element Fe, element oxygen oder element 26 für Symbole und Ordnungszahlen ein."
+  },
+  "settings_quick_answers_size": {
+    "message": "Vorschaugröße"
+  },
+  "settings_quick_answers_color": {
+    "message": "Farbvorschau"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "Probiere #34D399, rgb(52, 211, 153) oder hsl(158 64% 52%). Öffne das Farbmuster, um die Formate zu vergleichen."
+  },
+  "settings_quick_answers_size_small": {
+    "message": "Klein"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "Details automatisch öffnen"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "Zeigt beim Tippen Farbformate, umgerechnete Einheiten und Elementdaten über den Suchergebnissen."
+  },
+  "settings_quick_answers_color_format": {
+    "message": "Farbformat neben der Eingabe"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "Eingabeformat"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "Groß"
+  },
+  "search_quick_answer_details": {
+    "message": "Details zur Sofortantwort"
+  },
+  "search_quick_answer_element": {
+    "message": "Element"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "Ordnungszahl"
+  },
+  "settings_fork_help": {
+    "message": "Schalte dies aus, um die Autovervollständigung und Sofortantworten zu pausieren und markierte Einstellungen zu sperren. Browserberechtigungen bleiben verfügbar. Gespeicherte Suchquellen, sichtbare Ergebnistypen und Sperrlistenregeln gelten weiter."
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "Wähle den lokalen Suchverlauf oder einen Webanbieter. Webanbieter erhalten während der Eingabe unvollständige Suchanfragen."
+  },
+  "settings_fork_site_detail": {
+    "message": "Benutzerdefinierte Suchquellen können bei einer Suche innerhalb der Quelle Vorschläge über eine HTTPS-Adresse liefern."
+  },
+  "settings_fork_switch_detail": {
+    "message": "Wähle, ob Suchergebnisse den Wechsel zu bereits geöffneten Tabs anbieten."
+  },
+  "settings_fork_sources_detail": {
+    "message": "Wähle, welche Suchmaschinen und Websites als Suchbereiche angezeigt werden. Mitgelieferte Quellen sind zunächst deaktiviert."
+  },
+  "settings_fork_permissions_detail": {
+    "message": "Sieh nach, was jede Berechtigung ermöglicht. Du kannst den Zugriff auch bei pausierten Fork-Funktionen gewähren oder entziehen."
+  },
+  "settings_fork_privacy_detail": {
+    "message": "Einstellungen für erweiterte Symbole, Linkvorschauen, Textauswahlaktionen und Fortschrittsverfolgung an einem Ort."
+  },
+  "settings_permission_history_impact": {
+    "message": "Ein Entzug entfernt Verlaufsergebnisse und Karten zuletzt besuchter Seiten und begrenzt die Besuchsdaten für die Fortschrittsverfolgung."
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "Ein Entzug blendet Lesezeichenergebnisse und die Lesezeichenübersicht auf der Seite „Neuer Tab“ samt Ordneraktionen aus."
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "Ein Entzug entfernt die Browserliste häufig besuchter Seiten aus Ergebnissen und Karten. Die Karten können weiterhin auf den Verlauf zugreifen, sofern er verfügbar ist."
+  },
+  "settings_permission_context_menus": {
+    "message": "Rechtsklickmenü"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "Ein Entzug deaktiviert das Hinzufügen von Lumno-Verknüpfungen über das Rechtsklickmenü. Über die Lumno-Schaltfläche in der Symbolleiste kannst du sie weiterhin hinzufügen."
+  },
+  "settings_permission_web_request": {
+    "message": "Weiterleitungen in Linkvorschauen"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "Ein Entzug verhindert, dass der Browser Lumno Weiterleitungen im Vorschaufenster meldet. Manche Vorschauen mit Weiterleitungen zu anderen Websites laden eventuell nicht."
+  },
+  "settings_permission_result_types": {
+    "message": "Ausgegraute Ergebnistypen benötigen Zugriff unter Datenschutz → Browserberechtigungen."
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "Erlaube unter Datenschutz → Browserberechtigungen den Zugriff auf Lesezeichen."
+  },
+  "settings_permission_recent_history_required": {
+    "message": "Karten zuletzt besuchter Seiten benötigen Zugriff auf den Verlauf unter Datenschutz → Browserberechtigungen."
+  },
+  "settings_privacy_title": {
+    "message": "Datenschutz"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "Anfragen zur Website-Autovervollständigung"
+  },
+  "blacklist_import_domains": {
+    "message": "Domains importieren"
+  },
+  "blacklist_import_domains_help": {
+    "message": "Fügen Sie eine Domain pro Zeile ein. Jede Regel blendet die Domain und ihre Subdomains in Lumno-Ergebnissen aus."
+  },
+  "blacklist_import_invalid_line": {
+    "message": "Zeile {line} benötigt einen Domainnamen."
+  },
+  "blacklist_import_too_large": {
+    "message": "Diese Domains überschreiten die Speichergrenze der globalen Sperrliste."
   },
   "blacklist_group_custom": {
     "message": "Global sperren"

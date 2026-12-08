@@ -3,8 +3,9 @@ import type { GetMessage } from '../../options-types';
 import type { SiteSearchFormRenderModel } from '../../react/settings-forms';
 import { getSiteAutocompleteCopy } from '../site-search/error-copy';
 
-function getSiteSearchFormModel(t: GetMessage): SiteSearchFormRenderModel {
+function getSiteSearchFormModel(t: GetMessage, forkFeaturesPaused = false): SiteSearchFormRenderModel {
   return {
+    forkFeaturesPaused,
     copy: {
       ...getSiteAutocompleteCopy(t),
       addLabel: t('shortcuts_add', '添加自定义搜索'),

@@ -178,7 +178,8 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     setSuggestionsVisible,
     syncSearchModeMenuResultOffset,
     updateBookmarkSectionPosition,
-    updateSearchEntryLayout
+    updateSearchEntryLayout,
+    updateSuggestionsFloatingLayout
   } = deps.layout;
   const { applyNewtabTopContentVisibility } = deps.topContent;
   const { finishNewtabEntryAnimation, wallpaperRuntime } = deps.wallpaper;
@@ -462,6 +463,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     hideTopActionTooltip,
     bindCursorTooltip,
     getSearchActionLabel: () => t('action_search', '搜索'),
+    updateSuggestionsFloatingLayout,
     getDefaultSearchEngineThemeUrl: () => searchEngine.themeUrl(),
     getBrandAccentForUrl,
     buildThemeFromAccent,

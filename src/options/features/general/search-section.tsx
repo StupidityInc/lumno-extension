@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { SEARCH_ENGINES } from '../../../domain/search/search-engines';
 import { getSuggestionSource } from '../../../domain/search/suggestion-parsers';
 import type { SearchSourceType } from '../../../domain/search/types';
+import { forkFeaturesEnabled } from '../../../domain/settings/fork';
 import { overlayTabPriority } from '../../../domain/settings/overlay-panel';
 import {
   searchAutocompleteProvider,
@@ -13,8 +14,11 @@ import {
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition
+  searchResultTabPosition,
+  searchSwitchSuggestionsEnabled
 } from '../../../domain/settings/search';
+import { SEARCH_SOURCE_PERMISSION, type OptionalBrowserPermission } from '../../../platform/browser-data-access';
+import { useBrowserPermissions } from './browser-data-permissions';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
 import { useMessages, useOptionsPage } from '../../app/context';
@@ -33,13 +37,16 @@ interface SearchValues {
   tabPosition: string;
   priority: string;
   autocompleteProvider: string;
+  forkEnabled: boolean;
   quickSwitch: boolean;
+  switchSuggestions: boolean;
   displayLimit: number;
   fuzzyPinyin: boolean;
   selected: ReadonlySet<string>;
   // The source types in their shown order.
   ordered: readonly string[];
   localOrderIsDefault: boolean;
+  permissions: ReadonlySet<OptionalBrowserPermission>;
 }
 
 // The browser content types search shows, in their order, with what
@@ -59,6 +66,8 @@ function getSourceTypesRow(t: GetMessage, values: SearchValues): SettingsRowMode
       info: t('settings_search_result_sources_desc', '演示模式（输入 /present 开关）下不显示这三类结果，并隐藏最近访问和书签')
     },
     groupId: searchResultSourceTypes.key,
+    description: values.permissions.has('history') && values.permissions.has('bookmarks') && values.permissions.has('topSites')
+      ? undefined : t('settings_permission_result_types', 'Dimmed result types need access in Privacy → Browser permissions.'),
     ariaLabel: t('settings_search_result_sources_title', '显示结果类型'),
     checkboxes: {
       sortable: true,
@@ -68,6 +77,7 @@ function getSourceTypesRow(t: GetMessage, values: SearchValues): SettingsRowMode
           value: item.value,
           id: item.id,
           checked: selected.has(item.value),
+          disabled: !values.permissions.has(SEARCH_SOURCE_PERMISSION[item.value]),
           label: labels[item.value],
           labelKey: item.labelKey
         }] : [];
@@ -134,12 +144,15 @@ function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] 
     {
       type: 'select',
       key: searchAutocompleteProvider.key,
+      rowId: 'lumno-search-autocomplete-row',
       title: {
-        text: t('settings_search_autocomplete_provider', 'Autocomplete provider'),
+        text: t('settings_search_autocomplete_provider', 'General search suggestions'),
+        badge: t('settings_fork_badge', 'Fork'),
         id: `${searchAutocompleteProvider.key}-title`,
         info: t('settings_search_autocomplete_provider_help', 'Web providers receive partial queries as you type. This only changes general search suggestions.')
       },
       select: {
+        disabled: !values.forkEnabled,
         id: searchAutocompleteProvider.key,
         labelledBy: `${searchAutocompleteProvider.key}-title`,
         value: values.autocompleteProvider,
@@ -153,6 +166,18 @@ function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] 
       }
     },
     getSourceTypesRow(t, values),
+    {
+      type: 'toggle',
+      key: searchSwitchSuggestionsEnabled.key,
+      rowId: 'lumno-switch-suggestions-row',
+      title: { text: t('settings_search_switch_suggestions', 'Switch-to-tab suggestions'), badge: t('settings_fork_badge', 'Fork') },
+      toggle: {
+        id: searchSwitchSuggestionsEnabled.key,
+        checked: values.switchSuggestions,
+        disabled: !values.forkEnabled,
+        ariaLabel: t('settings_search_switch_suggestions', 'Switch-to-tab suggestions')
+      }
+    },
     {
       type: 'slider',
       key: searchResultDisplayLimit.key,
@@ -191,10 +216,13 @@ export function GeneralSearchSection() {
   const tabPosition = useSetting(settingsStore, searchResultTabPosition);
   const priority = useSetting(settingsStore, searchResultPriority);
   const autocompleteProvider = useSetting(settingsStore, searchAutocompleteProvider);
+  const forkEnabled = useSetting(settingsStore, forkFeaturesEnabled);
   const quickSwitch = useSetting(settingsStore, overlayTabPriority);
+  const switchSuggestions = useSetting(settingsStore, searchSwitchSuggestionsEnabled);
   const displayLimit = useSetting(settingsStore, searchResultDisplayLimit);
   const fuzzyPinyin = useSetting(settingsStore, searchFuzzyPinyinEnabled);
   const sourceTypes = useSetting(settingsStore, searchResultSourceTypes);
+  const permissions = useBrowserPermissions();
   // The types in their shown order, which the search source order keeps.
   useStore(sourceOrder.store);
   const ordered = sourceOrder.sortLocalSourceTypes(SOURCE_TYPES.map((item) => item.value));
@@ -205,6 +233,8 @@ export function GeneralSearchSection() {
       onToggle(key, checked) {
         if (key === searchFuzzyPinyinEnabled.key) {
           saveSetting(settingsStore, searchFuzzyPinyinEnabled, checked);
+        } else if (key === searchSwitchSuggestionsEnabled.key) {
+          saveSetting(settingsStore, searchSwitchSuggestionsEnabled, checked);
         } else if (key === overlayTabPriority.key) {
           saveSetting(settingsStore, overlayTabPriority, checked);
         }
@@ -251,10 +281,13 @@ export function GeneralSearchSection() {
     tabPosition,
     priority,
     autocompleteProvider,
+    forkEnabled,
     quickSwitch,
+    switchSuggestions,
     displayLimit,
     fuzzyPinyin,
     selected: new Set<string>(sourceTypes),
+    permissions,
     ordered,
     localOrderIsDefault: sourceOrder.isLocalDefault()
   });

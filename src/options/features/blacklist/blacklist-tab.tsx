@@ -11,6 +11,7 @@ import { useMessages, useOptionsPage } from '../../app/context';
 import { saveSetting } from '../../app/save-setting';
 import { BlacklistTab as BlacklistTabView, type BlacklistTabHandlers } from '../../react/blacklist-tab';
 import { blacklistModel, buildRuleDraft, getBlacklistTabModel } from './blacklist-copy';
+import { DomainBlocklistImport } from './domain-import';
 
 export const BLACKLIST_TAB_SETTINGS: readonly Setting<unknown>[] = [searchBlacklist, faviconRequestBlacklist, faviconEnhancedFetchEnabled];
 
@@ -111,6 +112,7 @@ export function BlacklistTab() {
 
   return (
     <BlacklistTabView
+      bulkImport={<DomainBlocklistImport />}
       handlers={handlers}
       model={getBlacklistTabModel(t, {
         search: { items: searchItems, formResetVersion: resets.search },

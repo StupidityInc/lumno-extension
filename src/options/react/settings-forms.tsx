@@ -35,6 +35,7 @@ export interface SiteSearchFormCopyModel
 
 export interface SiteSearchFormRenderModel {
   copy: SiteSearchFormCopyModel;
+  forkFeaturesPaused?: boolean;
 }
 
 export type SiteSearchFormSaveHandler =
@@ -191,7 +192,7 @@ export function SiteSearchForm({
             value={draft.template}
           />
         </div>
-        <SiteAutocompleteField copy={model.copy} value={draft.suggestionTemplate} onChange={(value) => updateDraft('suggestionTemplate', value)} />
+        <SiteAutocompleteField copy={model.copy} disabled={model.forkFeaturesPaused} value={draft.suggestionTemplate} onChange={(value) => updateDraft('suggestionTemplate', value)} />
         <div className="_x_extension_shortcut_field_2024_unique_">
           <label
             className="_x_extension_shortcut_label_2024_unique_"

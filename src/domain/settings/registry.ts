@@ -5,6 +5,7 @@ import * as Appearance from './appearance';
 import * as Bookmarks from './bookmarks';
 import type { Setting, SettingArea, SettingFamily } from './define';
 import * as Features from './features';
+import * as Fork from './fork';
 import * as Locale from './locale';
 import * as NewtabPage from './newtab-page';
 import * as NewtabQuote from './newtab-quote';
@@ -30,6 +31,7 @@ const AREA_MODULES: readonly object[] = [
   Search,
   Overlay,
   Features,
+  Fork,
   SyncState,
   PageCache
 ];

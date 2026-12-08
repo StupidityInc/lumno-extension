@@ -15,6 +15,7 @@ import { afterEach, vi } from 'vitest';
 import { createBrowserFake, type FakeTab } from '../../fakes/browser';
 import { getElements } from '../../fakes/dom';
 import { fetchPackaged } from '../../fakes/packaged-fetch';
+import { enabledBundledSiteSearchSettings } from '../../fakes/site-search-settings';
 import { dispatchTrusted, trustedKey } from '../../fakes/trusted-events';
 import { bootReadyNewtab, settle as settleNewtab, waitFor as waitForNewtab } from '../newtab/boot';
 import { bootOverlayPage, bundledSiteSearchProviders } from '../overlay/boot';
@@ -153,6 +154,7 @@ async function openOverlay(options: SurfaceOptions): Promise<Backend> {
 async function openNewtab(options: SurfaceOptions): Promise<Backend> {
   const browser = createBrowserFake({
     sync: {
+      ...enabledBundledSiteSearchSettings,
       _x_extension_language_2024_unique_: 'en',
       _x_extension_motion_effects_enabled_2026_unique_: false,
       ...(options.settings || {})

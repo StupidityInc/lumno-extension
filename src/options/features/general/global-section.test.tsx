@@ -146,6 +146,7 @@ describe('Options General global section', () => {
     await act(() => view.page.siteSearchProviders.refresh());
     expect(helpCenter(view.host)).toBe('link');
     await view.settings.change(Settings.siteSearchDisabled, []);
+    await view.settings.change(Settings.siteSearchAvailability, { 'builtin:lm': true });
     await vi.waitFor(() => expect(helpCenter(view.host)).toBe('ask'));
     await view.settings.change(Settings.siteSearchDisabled, ['lm']);
     await vi.waitFor(() => expect(helpCenter(view.host)).toBe('link'));

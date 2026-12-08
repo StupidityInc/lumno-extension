@@ -411,7 +411,7 @@
     "message": "Очистить исключения"
   },
   "settings_search_autocomplete_provider": {
-    "message": "Поставщик автодополнения"
+    "message": "Подсказки общего поиска"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "Веб-сервисы получают часть запроса по мере ввода. Этот параметр влияет только на подсказки общего поиска."
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "Добавьте сайты, которые нужно скрыть из результатов поиска и со страницы новой вкладки."
+  },
+  "settings_search_switch_suggestions": {
+    "message": "Подсказки для переключения вкладок"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "Включить источник поиска"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "Выберите разрешения, доступные Lumno. При включении разрешения браузер может запросить подтверждение."
+  },
+  "settings_tab_fork": {
+    "message": "Функции форка"
+  },
+  "settings_fork_badge": {
+    "message": "Форк"
+  },
+  "settings_fork_enabled": {
+    "message": "Включить функции форка"
+  },
+  "settings_privacy_browser_access": {
+    "message": "Разрешения браузера"
+  },
+  "settings_quick_answers_title": {
+    "message": "Быстрые ответы"
+  },
+  "settings_quick_answers_help": {
+    "message": "Показывает ответы по мере ввода в Lumno. Обработка выполняется на этом устройстве."
+  },
+  "settings_quick_answers_calculator": {
+    "message": "Калькулятор"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "Попробуйте (6 * 9) + 1."
+  },
+  "settings_quick_answers_units": {
+    "message": "Перевод единиц"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "Переводите единицы длины, температуры, массы, объёма, скорости и времени. Попробуйте 5 km или 72 F to C."
+  },
+  "settings_quick_answers_element": {
+    "message": "Поиск элементов"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "Экспериментальная функция. Введите element Fe, element oxygen или element 26, чтобы увидеть символы и атомные номера."
+  },
+  "settings_quick_answers_size": {
+    "message": "Размер предпросмотра"
+  },
+  "settings_quick_answers_color": {
+    "message": "Предпросмотр цветов"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "Попробуйте #34D399, rgb(52, 211, 153) или hsl(158 64% 52%). Откройте образец, чтобы сравнить форматы."
+  },
+  "settings_quick_answers_size_small": {
+    "message": "Маленький"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "Открывать сведения автоматически"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "Показывает форматы цветов, перевод единиц и данные элементов над результатами во время ввода."
+  },
+  "settings_quick_answers_color_format": {
+    "message": "Формат цвета рядом с вводом"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "Как при вводе"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "Большой"
+  },
+  "search_quick_answer_details": {
+    "message": "Подробнее о быстром ответе"
+  },
+  "search_quick_answer_element": {
+    "message": "Элемент"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "Атомный номер"
+  },
+  "settings_fork_help": {
+    "message": "Выключите, чтобы приостановить автодополнение и быстрые ответы и заблокировать изменение отмеченных настроек. Настройки разрешений доступны, выбранные источники, видимость результатов и правила блокировки продолжают действовать."
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "Выберите локальную историю поиска или веб-сервис. Веб-сервисы получают частичные запросы во время ввода."
+  },
+  "settings_fork_site_detail": {
+    "message": "Пользовательские источники могут получать подсказки через HTTPS-адрес при поиске внутри этого источника."
+  },
+  "settings_fork_switch_detail": {
+    "message": "Выберите, будут ли результаты предлагать переход на уже открытые вкладки."
+  },
+  "settings_fork_sources_detail": {
+    "message": "Выберите поисковые системы и сайты для поиска по источникам. Встроенные источники изначально отключены."
+  },
+  "settings_fork_permissions_detail": {
+    "message": "Узнайте, что даёт каждое разрешение. Доступ можно выдать или отозвать даже при выключенных функциях форка."
+  },
+  "settings_fork_privacy_detail": {
+    "message": "Здесь собраны настройки расширенных значков, предпросмотра ссылок, действий с выделением и отслеживания прогресса."
+  },
+  "settings_permission_history_impact": {
+    "message": "Отзыв убирает результаты из истории и карточки недавних сайтов, а также ограничивает сведения о посещениях для отслеживания прогресса."
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "Отзыв скрывает закладки в результатах поиска и на новой вкладке вместе с действиями для папок."
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "Отзыв убирает список популярных сайтов браузера из результатов и карточек. Карточки смогут использовать историю при наличии доступа."
+  },
+  "settings_permission_context_menus": {
+    "message": "Контекстное меню"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "Отзыв отключает добавление ярлыков Lumno из контекстного меню. Добавление через кнопку Lumno на панели инструментов остаётся доступно."
+  },
+  "settings_permission_web_request": {
+    "message": "Переадресации в предпросмотре"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "После отзыва браузер перестанет сообщать Lumno о переадресациях во фрейме предпросмотра. Некоторые ссылки с переходом на другой сайт могут не открываться."
+  },
+  "settings_permission_result_types": {
+    "message": "Для затемнённых типов нужен доступ в разделе «Конфиденциальность → Разрешения браузера»."
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "Для настроек закладок предоставьте доступ к ним в разделе «Конфиденциальность → Разрешения браузера»."
+  },
+  "settings_permission_recent_history_required": {
+    "message": "Для карточек недавних сайтов нужен доступ к истории в разделе «Конфиденциальность → Разрешения браузера»."
+  },
+  "settings_privacy_title": {
+    "message": "Конфиденциальность"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "Запросы автодополнения сайтов"
+  },
+  "blacklist_import_domains": {
+    "message": "Импорт доменов"
+  },
+  "blacklist_import_domains_help": {
+    "message": "Вставьте по одному домену на строку. Каждое правило скрывает домен и его поддомены в результатах Lumno."
+  },
+  "blacklist_import_invalid_line": {
+    "message": "В строке {line} нужно указать доменное имя."
+  },
+  "blacklist_import_too_large": {
+    "message": "Эти домены превышают лимит хранения глобального списка блокировки."
   },
   "blacklist_group_custom": {
     "message": "Блокировать везде"

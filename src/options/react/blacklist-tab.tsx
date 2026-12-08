@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { BlacklistList, type BlacklistListRenderModel, type BlacklistSaveHandler } from './blacklist-list';
 import { InfoButton } from './info-button';
 import { GroupActionConfirm, type GroupActionConfirmModel } from './group-action-confirm';
@@ -56,10 +57,12 @@ function BlacklistClearButton({
 
 export function BlacklistTab({
   model,
-  handlers
+  handlers,
+  bulkImport
 }: {
   model: BlacklistTabModel;
   handlers: BlacklistTabHandlers;
+  bulkImport?: ReactNode;
 }) {
   const { search, favicon, enhancedFetch } = model;
   return (
@@ -89,6 +92,7 @@ export function BlacklistTab({
         onSave={handlers.search.onAdd}
         resetVersion={search.formResetVersion}
       />
+      {bulkImport}
       <SettingDivider />
       <div className="_x_extension_shortcut_group_2024_unique_">
         <div className="_x_extension_shortcut_group_header_2024_unique_">

@@ -128,9 +128,10 @@ class SearchModeMenu {
         return false;
       }
       const pageProvider = surface.getPageProvider ? surface.getPageProvider(providers) : null;
-      const provider = pageProvider || SearchSiteSearchProviders.getSearchEngineSiteSearchProvider(engine.engine, providers);
+      const defaultProvider = SearchSiteSearchProviders.getSearchEngineSiteSearchProvider(engine.engine, providers);
+      const provider = pageProvider || (defaultProvider?._xIsDetectedSearchEngine ? null : defaultProvider);
       if (!provider) {
-        return false;
+        return Promise.resolve(controller.openModeMenu('none')).then(Boolean);
       }
       if (expected.input.trim()) {
         actions.activateSiteSearch(provider, { animatePrefix: false, preserveResults: true });

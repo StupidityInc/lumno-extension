@@ -8,6 +8,7 @@ import { SettingsRows, type SettingsRowModel, type SettingsRowsHandlers } from '
 // sites only shows while there are cards.
 export interface RecentSitesRowModel {
   title: string;
+  description?: string;
   count: RangeSliderControlRenderModel;
   mode: SegmentedControlRenderModel | null;
 }
@@ -30,6 +31,7 @@ function RecentSitesRow({ model, handlers }: { model: RecentSitesRowModel; handl
     <div className="_x_extension_setting_row_2024_unique_">
       <div>
         <SettingTitle title={model.title} />
+        {model.description && <p className="_x_extension_setting_desc_2024_unique_">{model.description}</p>}
       </div>
       <div className="_x_extension_recent_select_group_2024_unique_">
         <div id="_x_extension_recent_count_control_2026_unique_">

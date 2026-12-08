@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bootWorker, installWorkerFake, jsonResponse, settleWorker } from '../../tests/fakes/worker';
+import { enabledBundledSiteSearchSettings } from '../../tests/fakes/site-search-settings';
 import { serializeAggregateSearches } from '../domain/search/aggregate-search-store';
 import { aggregateSearchAutoGroupEnabled, aggregateSearches, siteSearchCustom } from '../domain/settings/search';
 
@@ -27,6 +28,7 @@ describe('aggregate search in the worker', () => {
     const fake = await bootWorker({
       tabs: [{ ...SOURCE }],
       sync: {
+        ...enabledBundledSiteSearchSettings,
         [aggregateSearches.key]: serializeAggregateSearches([definition]),
         [aggregateSearchAutoGroupEnabled.key]: false
       }
@@ -47,7 +49,7 @@ describe('aggregate search in the worker', () => {
 });
 
 describe('site search messages', () => {
-  it('answers with the bundled providers when the stored ones cannot be read', async () => {
+  it('keeps bundled providers off when stored settings cannot be read', async () => {
     const fake = installWorkerFake();
     const read = fake.chrome.storage.sync.get.getMockImplementation();
     fake.chrome.storage.sync.get.mockImplementation((keys, callback) => {
@@ -62,7 +64,7 @@ describe('site search messages', () => {
     await settleWorker();
     const response = await fake.sendMessage({ action: 'getSiteSearchProviders' });
 
-    expect(response).toMatchObject({ items: expect.arrayContaining([expect.anything()]) });
+    expect(response).toMatchObject({ items: [] });
     expect(response).not.toHaveProperty('reason');
   });
 

@@ -159,18 +159,14 @@
     "scripting",
     "tabs",
     "tabGroups",
-    "history",
-    "topSites",
-    "bookmarks",
     "storage",
     "search",
     "favicon",
     "alarms",
     "unlimitedStorage",
-    "contextMenus",
     "fontSettings",
-    "declarativeNetRequestWithHostAccess",
-    "webRequest"
+    "declarativeNetRequestWithHostAccess"
   ],
+  "optional_permissions": ["history", "topSites", "bookmarks", "contextMenus", "webRequest"],
   "version": "1.4.6"
 }

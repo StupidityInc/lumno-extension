@@ -22,6 +22,7 @@ import {
 import { useSetting } from '../../../shared/react/use-setting';
 import { useMessages, useOptionsPage } from '../../app/context';
 import { saveSetting } from '../../app/save-setting';
+import { useBrowserPermissions } from '../general/browser-data-permissions';
 import {
   AppearanceNewtabLayoutSection as NewtabLayoutView,
   type AppearanceNewtabLayoutSectionHandlers
@@ -42,6 +43,7 @@ export function NewtabLayoutSection() {
   const { settingsStore, notifyNewtab } = useOptionsPage();
   const t = useMessages();
   const storedColumns = useSetting(settingsStore, newtabShortcutColumns);
+  const permissions = useBrowserPermissions();
   // Read so the inferred count follows it.
   useSetting(settingsStore, newtabShortcutWidth);
   const values: NewtabLayoutValues = {
@@ -55,6 +57,8 @@ export function NewtabLayoutSection() {
     shortcutSize: useSetting(settingsStore, newtabShortcutSize),
     shortcutGap: useSetting(settingsStore, newtabShortcutGap),
     bookmarkCount: useSetting(settingsStore, bookmarkCount),
+    bookmarksAllowed: permissions.has('bookmarks'),
+    historyAllowed: permissions.has('history'),
     bookmarkColumns: useSetting(settingsStore, bookmarkColumns),
     folderIcons: useSetting(settingsStore, bookmarkFolderIconsVisible),
     recentCount: useSetting(settingsStore, recentCount),

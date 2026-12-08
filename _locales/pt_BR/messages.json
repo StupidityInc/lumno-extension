@@ -411,7 +411,7 @@
     "message": "Limpar regras de exclusão"
   },
   "settings_search_autocomplete_provider": {
-    "message": "Provedor de preenchimento automático"
+    "message": "Sugestões de pesquisa geral"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "Os provedores da web recebem consultas parciais enquanto você digita. Esta opção afeta apenas as sugestões de pesquisa geral."
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "Adicione sites para ocultá-los dos resultados de pesquisa e da página Nova guia."
+  },
+  "settings_search_switch_suggestions": {
+    "message": "Sugestões para alternar abas"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "Ativar fonte de pesquisa"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "Escolha as permissões que o Lumno pode usar. Ao ativar uma permissão, o navegador pode pedir confirmação."
+  },
+  "settings_tab_fork": {
+    "message": "Recursos do fork"
+  },
+  "settings_fork_badge": {
+    "message": "Fork"
+  },
+  "settings_fork_enabled": {
+    "message": "Ativar recursos do fork"
+  },
+  "settings_privacy_browser_access": {
+    "message": "Permissões do navegador"
+  },
+  "settings_quick_answers_title": {
+    "message": "Respostas rápidas"
+  },
+  "settings_quick_answers_help": {
+    "message": "Mostra respostas enquanto você digita no Lumno. As respostas rápidas são processadas neste dispositivo."
+  },
+  "settings_quick_answers_calculator": {
+    "message": "Calculadora"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "Experimente (6 * 9) + 1."
+  },
+  "settings_quick_answers_units": {
+    "message": "Conversão de unidades"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "Converta comprimento, temperatura, massa, volume, velocidade e tempo. Experimente 5 km ou 72 F to C."
+  },
+  "settings_quick_answers_element": {
+    "message": "Consulta de elementos"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "Experimental. Digite element Fe, element oxygen ou element 26 para ver símbolos e números atômicos."
+  },
+  "settings_quick_answers_size": {
+    "message": "Tamanho da prévia"
+  },
+  "settings_quick_answers_color": {
+    "message": "Prévias de cores"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "Experimente #34D399, rgb(52, 211, 153) ou hsl(158 64% 52%). Abra a amostra para comparar os formatos."
+  },
+  "settings_quick_answers_size_small": {
+    "message": "Pequena"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "Abrir detalhes automaticamente"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "Mostra formatos de cor, conversões e dados de elementos acima dos resultados enquanto você digita."
+  },
+  "settings_quick_answers_color_format": {
+    "message": "Formato de cor ao lado da entrada"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "Mesmo formato da entrada"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "Grande"
+  },
+  "search_quick_answer_details": {
+    "message": "Detalhes da resposta rápida"
+  },
+  "search_quick_answer_element": {
+    "message": "Elemento"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "Número atômico"
+  },
+  "settings_fork_help": {
+    "message": "Desative para pausar o preenchimento automático e as respostas rápidas e bloquear a edição dos controles marcados. As permissões continuam disponíveis, e as fontes salvas, a visibilidade dos resultados e a lista de bloqueio continuam valendo."
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "Escolha o histórico local de pesquisa ou um provedor da web. Provedores da web recebem consultas parciais enquanto você digita."
+  },
+  "settings_fork_site_detail": {
+    "message": "Fontes personalizadas podem sugerir consultas por um endereço HTTPS quando você pesquisa dentro dessa fonte."
+  },
+  "settings_fork_switch_detail": {
+    "message": "Escolha se os resultados oferecem a opção de alternar para abas já abertas."
+  },
+  "settings_fork_sources_detail": {
+    "message": "Escolha os mecanismos e sites que aparecem como escopos de pesquisa. As fontes integradas começam desativadas."
+  },
+  "settings_fork_permissions_detail": {
+    "message": "Veja o que cada permissão habilita. Conceda ou revogue o acesso mesmo com os recursos do fork pausados."
+  },
+  "settings_fork_privacy_detail": {
+    "message": "Encontre em um só lugar os controles de ícones aprimorados, prévias de links, ações de seleção e acompanhamento de progresso."
+  },
+  "settings_permission_history_impact": {
+    "message": "A revogação remove os resultados do histórico e os cartões de sites recentes e reduz as informações de visitas disponíveis para acompanhar o progresso."
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "A revogação oculta os resultados de favoritos e a grade de favoritos da nova aba, incluindo as ações de pasta."
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "A revogação remove a lista de sites frequentes do navegador dos resultados e cartões. Os cartões ainda podem usar o histórico, se disponível."
+  },
+  "settings_permission_context_menus": {
+    "message": "Menu do botão direito"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "A revogação desativa a inclusão de atalhos pelo menu do botão direito. Ainda é possível adicionar atalhos pelo botão do Lumno na barra de ferramentas."
+  },
+  "settings_permission_web_request": {
+    "message": "Redirecionamentos em prévias de links"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "A revogação impede que o navegador informe ao Lumno redirecionamentos no quadro de prévia. Algumas prévias que redirecionam para outro site podem falhar."
+  },
+  "settings_permission_result_types": {
+    "message": "Os tipos de resultado esmaecidos precisam de acesso em Privacidade → Permissões do navegador."
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "Conceda acesso a Favoritos em Privacidade → Permissões do navegador para usar os controles de favoritos."
+  },
+  "settings_permission_recent_history_required": {
+    "message": "Cartões de sites recentes precisam de acesso ao Histórico em Privacidade → Permissões do navegador."
+  },
+  "settings_privacy_title": {
+    "message": "Privacidade"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "Solicitações de preenchimento automático de sites"
+  },
+  "blacklist_import_domains": {
+    "message": "Importar domínios"
+  },
+  "blacklist_import_domains_help": {
+    "message": "Cole um domínio por linha. Cada regra oculta o domínio e seus subdomínios dos resultados do Lumno."
+  },
+  "blacklist_import_invalid_line": {
+    "message": "A linha {line} precisa de um nome de domínio."
+  },
+  "blacklist_import_too_large": {
+    "message": "Esses domínios excedem o limite de armazenamento da lista de bloqueio global."
   },
   "blacklist_group_custom": {
     "message": "Bloquear em todo lugar"

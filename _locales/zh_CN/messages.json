@@ -411,7 +411,7 @@
     "message": "清空排除规则"
   },
   "settings_search_autocomplete_provider": {
-    "message": "自动补全提供方"
+    "message": "通用搜索建议"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "使用网络提供方时，输入中的查询会发送给该提供方。此设置仅影响通用搜索建议。"
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "添加需要从搜索结果和新标签页中隐藏的网址。"
+  },
+  "settings_search_switch_suggestions": {
+    "message": "切换到标签页的建议"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "启用搜索来源"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "选择允许 Lumno 使用的权限。打开权限开关时，浏览器可能会要求确认。"
+  },
+  "settings_tab_fork": {
+    "message": "分支功能"
+  },
+  "settings_fork_badge": {
+    "message": "分支"
+  },
+  "settings_fork_enabled": {
+    "message": "启用分支功能"
+  },
+  "settings_privacy_browser_access": {
+    "message": "浏览器权限"
+  },
+  "settings_quick_answers_title": {
+    "message": "快速答案"
+  },
+  "settings_quick_answers_help": {
+    "message": "在 Lumno 中输入时显示答案。所有快速答案均在本设备上处理。"
+  },
+  "settings_quick_answers_calculator": {
+    "message": "计算器"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "试试 (6 * 9) + 1。"
+  },
+  "settings_quick_answers_units": {
+    "message": "单位换算"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "换算长度、温度、质量、体积、速度和时间。试试 5 km 或 72 F to C。"
+  },
+  "settings_quick_answers_element": {
+    "message": "元素查询"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "实验功能。输入 element Fe、element oxygen 或 element 26 查看元素符号和原子序数。"
+  },
+  "settings_quick_answers_size": {
+    "message": "预览大小"
+  },
+  "settings_quick_answers_color": {
+    "message": "颜色预览"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "试试 #34D399、rgb(52, 211, 153) 或 hsl(158 64% 52%)。展开色块可以比较格式。"
+  },
+  "settings_quick_answers_size_small": {
+    "message": "小"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "自动展开详情"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "输入时在搜索结果上方显示颜色格式、单位换算和元素详情。"
+  },
+  "settings_quick_answers_color_format": {
+    "message": "输入框旁的颜色格式"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "跟随输入"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "大"
+  },
+  "search_quick_answer_details": {
+    "message": "快速答案详情"
+  },
+  "search_quick_answer_element": {
+    "message": "元素"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "原子序数"
+  },
+  "settings_fork_help": {
+    "message": "关闭后将暂停自动补全和快速答案，并锁定带标记的编辑控件。仍可管理浏览器权限，已保存的搜索源、结果显示设置和黑名单规则继续生效。"
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "可以选择设备上的搜索记录或网络提供商。网络提供商会收到尚未输入完成的查询。"
+  },
+  "settings_fork_site_detail": {
+    "message": "在自定义搜索源内搜索时，可通过 HTTPS 接口获取查询建议。"
+  },
+  "settings_fork_switch_detail": {
+    "message": "选择搜索结果是否提供切换到已打开标签页的选项。"
+  },
+  "settings_fork_sources_detail": {
+    "message": "选择哪些引擎和网站出现在搜索范围中。内置搜索源默认关闭。"
+  },
+  "settings_fork_permissions_detail": {
+    "message": "查看每项权限的用途。分支功能暂停时仍可授予或撤销权限。"
+  },
+  "settings_fork_privacy_detail": {
+    "message": "集中管理增强图标、链接预览、划词操作和进度追踪。"
+  },
+  "settings_permission_history_impact": {
+    "message": "撤销后将移除历史结果和最近访问卡片，并限制进度追踪所用的访问记录。"
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "撤销后将隐藏书签搜索结果和新标签页书签列表，包括文件夹操作。"
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "撤销后搜索结果和新标签页卡片不再使用浏览器的常用网站列表。若允许访问历史记录，卡片仍可使用历史记录。"
+  },
+  "settings_permission_context_menus": {
+    "message": "右键菜单"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "撤销后将无法从网页右键菜单添加 Lumno 快捷方式。仍可通过工具栏的 Lumno 按钮添加。"
+  },
+  "settings_permission_web_request": {
+    "message": "链接预览重定向"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "撤销后，浏览器将不再向 Lumno 报告预览框架中的重定向。部分跳转到其他网站的预览可能无法加载。"
+  },
+  "settings_permission_result_types": {
+    "message": "灰色的结果类型需在「隐私 → 浏览器权限」中授权。"
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "请在「隐私 → 浏览器权限」中授权书签访问以使用书签设置。"
+  },
+  "settings_permission_recent_history_required": {
+    "message": "最近访问卡片需要「隐私 → 浏览器权限」中的历史记录访问权限。"
+  },
+  "settings_privacy_title": {
+    "message": "隐私"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "站内自动补全请求"
+  },
+  "blacklist_import_domains": {
+    "message": "导入域名"
+  },
+  "blacklist_import_domains_help": {
+    "message": "每行粘贴一个域名。每条规则都会从 Lumno 的结果中隐藏该域名及其子域名。"
+  },
+  "blacklist_import_invalid_line": {
+    "message": "第 {line} 行需要填写域名。"
+  },
+  "blacklist_import_too_large": {
+    "message": "这些域名超出全局黑名单的存储上限。"
   },
   "blacklist_group_custom": {
     "message": "全局禁用"

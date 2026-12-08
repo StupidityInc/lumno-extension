@@ -411,7 +411,7 @@
     "message": "除外ルールを空にする"
   },
   "settings_search_autocomplete_provider": {
-    "message": "オートコンプリートの提供元"
+    "message": "通常の検索候補"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "ウェブの提供元を選ぶと、入力中の検索語が送信されます。この設定は通常の検索候補にのみ適用されます。"
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "検索結果と新しいタブページに表示しないサイトを追加します。"
+  },
+  "settings_search_switch_suggestions": {
+    "message": "タブ切り替えの候補"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "検索ソースを有効にする"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "Lumno に許可する権限を選択します。オンにするとブラウザーが確認を求めることがあります。"
+  },
+  "settings_tab_fork": {
+    "message": "フォーク機能"
+  },
+  "settings_fork_badge": {
+    "message": "フォーク"
+  },
+  "settings_fork_enabled": {
+    "message": "フォーク機能を有効にする"
+  },
+  "settings_privacy_browser_access": {
+    "message": "ブラウザーの権限"
+  },
+  "settings_quick_answers_title": {
+    "message": "クイック回答"
+  },
+  "settings_quick_answers_help": {
+    "message": "Lumno で入力しながら回答を表示します。処理はこの端末で行われます。"
+  },
+  "settings_quick_answers_calculator": {
+    "message": "電卓"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "(6 * 9) + 1 を試してください。"
+  },
+  "settings_quick_answers_units": {
+    "message": "単位換算"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "長さ、温度、質量、体積、速度、時間を換算できます。5 km または 72 F to C を試してください。"
+  },
+  "settings_quick_answers_element": {
+    "message": "元素検索"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "試験機能です。element Fe、element oxygen、element 26 などで元素記号と原子番号を検索できます。"
+  },
+  "settings_quick_answers_size": {
+    "message": "プレビューサイズ"
+  },
+  "settings_quick_answers_color": {
+    "message": "色のプレビュー"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "#34D399、rgb(52, 211, 153)、hsl(158 64% 52%) を試してください。色見本を開くと形式を比較できます。"
+  },
+  "settings_quick_answers_size_small": {
+    "message": "小"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "詳細を自動で開く"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "入力中に色の形式、単位換算、元素の情報を検索結果の上に表示します。"
+  },
+  "settings_quick_answers_color_format": {
+    "message": "入力欄の横に表示する色の形式"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "入力に合わせる"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "大"
+  },
+  "search_quick_answer_details": {
+    "message": "クイック回答の詳細"
+  },
+  "search_quick_answer_element": {
+    "message": "元素"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "原子番号"
+  },
+  "settings_fork_help": {
+    "message": "オフにすると自動補完とクイック回答が停止し、マーク付きの編集項目がロックされます。ブラウザーの権限は変更でき、保存済みの検索ソース、結果の表示設定、ブロックルールは適用されます。"
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "端末内の検索履歴かウェブの提供元を選べます。ウェブの提供元には入力途中の検索語が送信されます。"
+  },
+  "settings_fork_site_detail": {
+    "message": "カスタム検索ソース内で検索すると、HTTPS エンドポイントを使って検索候補を取得できます。"
+  },
+  "settings_fork_switch_detail": {
+    "message": "検索結果から開いているタブに切り替える候補を表示するか選べます。"
+  },
+  "settings_fork_sources_detail": {
+    "message": "検索範囲に表示する検索エンジンやサイトを選びます。同梱ソースは初期状態で無効です。"
+  },
+  "settings_fork_permissions_detail": {
+    "message": "各権限でできることを確認できます。フォーク機能を停止中でも権限を許可・取り消しできます。"
+  },
+  "settings_fork_privacy_detail": {
+    "message": "拡張アイコン、リンクプレビュー、選択時の操作、進捗追跡の設定をまとめて確認できます。"
+  },
+  "settings_permission_history_impact": {
+    "message": "取り消すと履歴の検索結果と最近閲覧したサイトのカードが消え、進捗追跡で使える閲覧情報が減ります。"
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "取り消すと検索結果と新しいタブの一覧からブックマークが非表示になり、フォルダー操作も使えなくなります。"
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "取り消すとブラウザーのよく使うサイトが検索結果と新しいタブのカードに表示されなくなります。利用可能な場合は閲覧履歴が使われます。"
+  },
+  "settings_permission_context_menus": {
+    "message": "右クリックメニュー"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "取り消すと右クリックメニューからショートカットを追加できなくなります。ツールバーの Lumno ボタンからは引き続き追加できます。"
+  },
+  "settings_permission_web_request": {
+    "message": "リンクプレビューのリダイレクト"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "取り消すとブラウザーはプレビューフレームのリダイレクトを Lumno に通知しなくなります。別サイトへ転送されるプレビューは読み込めないことがあります。"
+  },
+  "settings_permission_result_types": {
+    "message": "グレー表示の結果タイプを使うには「プライバシー → ブラウザーの権限」で許可してください。"
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "ブックマークの設定を使うには「プライバシー → ブラウザーの権限」でブックマークを許可してください。"
+  },
+  "settings_permission_recent_history_required": {
+    "message": "最近閲覧したサイトのカードには「プライバシー → ブラウザーの権限」で履歴の許可が必要です。"
+  },
+  "settings_privacy_title": {
+    "message": "プライバシー"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "サイトのオートコンプリートリクエスト"
+  },
+  "blacklist_import_domains": {
+    "message": "ドメインをインポート"
+  },
+  "blacklist_import_domains_help": {
+    "message": "1 行に 1 ドメインを貼り付けます。各ルールは Lumno の結果から該当のドメインとそのサブドメインを非表示にします。"
+  },
+  "blacklist_import_invalid_line": {
+    "message": "{line} 行目にドメイン名を入力してください。"
+  },
+  "blacklist_import_too_large": {
+    "message": "これらのドメインは全体のブロックリストの保存上限を超えています。"
   },
   "blacklist_group_custom": {
     "message": "全体で無効化"

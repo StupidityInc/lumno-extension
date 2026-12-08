@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { installWorkerFake, jsonResponse } from '../../../tests/fakes/worker';
 import type { FakeResponse } from '../../../tests/fakes/worker';
+import { siteSearchAvailability } from '../../domain/settings/search';
 
 interface HeldRead {
   resolve(response: FakeResponse): void;
@@ -12,6 +13,7 @@ interface HeldRead {
 async function loadProvidersOneReadAtATime() {
   const reads: HeldRead[] = [];
   installWorkerFake({
+    sync: { [siteSearchAvailability.key]: { 'builtin:new-provider': true, 'builtin:latest-provider': true } },
     fetch: (url) => {
       if (!url.endsWith('/assets/data/site-search.json')) throw new Error('network disabled');
       return new Promise((resolve, reject) => {

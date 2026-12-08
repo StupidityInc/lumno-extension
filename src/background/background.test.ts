@@ -3,6 +3,7 @@ import * as settings from '../domain/settings';
 import { LANGUAGE_MESSAGES_KEY } from '../domain/settings/removed';
 import { siteSearchIconCache } from '../domain/settings/search';
 import { bootWorker } from '../../tests/fakes/worker';
+import { enabledBundledSiteSearchSettings } from '../../tests/fakes/site-search-settings';
 
 // The worker moves this device's legacy local settings into browser sync on
 // startup, and drops from sync what must not live there.
@@ -30,7 +31,7 @@ describe('worker startup settings', () => {
 
 describe('worker startup site search icons', () => {
   it('warms the provider icons as soon as it starts, from the canonical icon cache', async () => {
-    const fake = await bootWorker();
+    const fake = await bootWorker({ sync: enabledBundledSiteSearchSettings });
     await vi.waitFor(() => {
       const readKeys = fake.storage.local.get.mock.calls.flatMap(([keys]) => (Array.isArray(keys) ? keys : [keys]));
       expect(readKeys).toContain(siteSearchIconCache.key);

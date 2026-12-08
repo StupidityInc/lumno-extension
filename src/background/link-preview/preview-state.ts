@@ -222,7 +222,8 @@ class FrameHeaderRules {
 
 // Follows the redirects of preview frames while any preview is up.
 class RedirectWatch {
-  private listener: ((details: chrome.webRequest.OnBeforeRedirectDetails) => void) | null = null;
+  private stopWatching: (() => void) | null = null;
+  private permissionGranted = true;
   private readonly chromeApi: typeof chrome | null;
   private readonly onRedirect: (details: chrome.webRequest.OnBeforeRedirectDetails) => void;
 
@@ -231,19 +232,22 @@ class RedirectWatch {
     this.onRedirect = onRedirect;
   }
 
+  setPermission(granted: boolean, active: boolean): void {
+    this.permissionGranted = granted;
+    this.update(active);
+  }
+
   update(active: boolean): void {
-    const event = this.chromeApi && this.chromeApi.webRequest && this.chromeApi.webRequest.onBeforeRedirect;
-    if (!event || typeof event.addListener !== 'function') {
+    if (!active || !this.permissionGranted) {
+      try { this.stopWatching?.(); } catch (_error) { /* The API may have been revoked. */ }
+      this.stopWatching = null;
       return;
     }
-    if (active && !this.listener) {
-      const listener = (details: chrome.webRequest.OnBeforeRedirectDetails): void => this.onRedirect(details);
-      this.listener = listener;
-      event.addListener(listener, { urls: ['http://*/*', 'https://*/*'], types: ['sub_frame'] });
-    } else if (!active && this.listener) {
-      event.removeListener(this.listener);
-      this.listener = null;
-    }
+    const event = this.chromeApi?.webRequest?.onBeforeRedirect;
+    if (this.stopWatching || typeof event?.addListener !== 'function') return;
+    const listener = (details: chrome.webRequest.OnBeforeRedirectDetails): void => this.onRedirect(details);
+    event.addListener(listener, { urls: ['http://*/*', 'https://*/*'], types: ['sub_frame'] });
+    this.stopWatching = () => event.removeListener(listener);
   }
 }
 

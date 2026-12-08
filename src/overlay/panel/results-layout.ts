@@ -3,6 +3,7 @@
 // collapsing results, the input's right padding and the tab hint.
 import type { InputModeProvider } from '../../shared/search/input-mode/types';
 import { overlayOpenTabsDefaultVisible } from '../../domain/settings/overlay-panel';
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
 import { searchResultDisplayLimit } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
@@ -222,7 +223,7 @@ function createResultsLayout(deps: ResultsLayoutDeps) {
       return false;
     }
     return searchMode.openTabs ||
-      (settings.isLoaded() && settings.get(overlayOpenTabsDefaultVisible));
+      (settings.isLoaded() && settings.get(searchSwitchSuggestionsEnabled) && settings.get(overlayOpenTabsDefaultVisible));
   }
 
   function updateInputRightPadding(): void {

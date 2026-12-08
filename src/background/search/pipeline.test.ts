@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bootSearchWorker, requestSuggestions } from '../../../tests/fakes/worker-search';
 import type { SearchWorker } from '../../../tests/fakes/worker-search';
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
 
 const DEVELOPER_DASHBOARD = {
   title: 'Chrome 应用商店开发者信息中心',
@@ -28,6 +29,26 @@ function hostOf(url: string): string {
 }
 
 describe('local search suggestions by source', () => {
+  it('does not read browser content whose permission is denied', async () => {
+    const { search, fake } = await bootSearchWorker({
+      configure(worker) { Reflect.set(worker.chrome, 'permissions', { contains: async () => false }); }
+    });
+    fake.chrome.history.search.mockClear();
+    fake.chrome.bookmarks.search.mockClear();
+    fake.chrome.topSites.get.mockClear();
+    expect(await search.getSearchSuggestions('github', { includeOpenTabs: false })).toEqual([]);
+    expect(fake.chrome.history.search).not.toHaveBeenCalled();
+    expect(fake.chrome.bookmarks.search).not.toHaveBeenCalled();
+    expect(fake.chrome.topSites.get).not.toHaveBeenCalled();
+  });
+
+  it('keeps local page results without matching open tabs when switch suggestions are turned off', async () => {
+    const { search } = await bootSearchWorker({ sync: { [searchSwitchSuggestionsEnabled.key]: false } });
+    const rows = await search.getSearchSuggestions('小红书');
+    expect(rows).not.toHaveLength(0);
+    expect(rows.every((row) => row.type !== 'openTab' && row._xMatchedTabId === undefined)).toBe(true);
+  });
+
   it('keeps a bookmark or history scope to that source', async () => {
     const { search } = await bootSearchWorker();
 

@@ -40,14 +40,15 @@ function createMenu(options: WorkerFakeOptions & { scriptingFails?: boolean } = 
   return { fake, controller, menuItem, click, toasts };
 }
 
-function readManifestPermissions(): unknown {
+function readManifestPermissions(field: 'permissions' | 'optional_permissions'): unknown {
   const manifest: unknown = JSON.parse(readFileSync(resolve(REPO_ROOT, 'manifest.json'), 'utf8'));
-  return manifest && typeof manifest === 'object' ? Reflect.get(manifest, 'permissions') : undefined;
+  return manifest && typeof manifest === 'object' ? Reflect.get(manifest, field) : undefined;
 }
 
 describe('the page menu item that adds a page to the shortcuts', () => {
   it('has its permission and its copy in every language it ships', () => {
-    expect(readManifestPermissions()).toContain('contextMenus');
+    expect(readManifestPermissions('optional_permissions')).toContain('contextMenus');
+    expect(readManifestPermissions('permissions')).not.toContain('contextMenus');
     ['en', 'ja', 'zh_CN', 'zh_TW'].forEach((locale) => {
       const messages = readMessages(locale);
       expect(messages.context_menu_add_page_shortcut.message).toBeTruthy();
@@ -61,6 +62,27 @@ describe('the page menu item that adds a page to the shortcuts', () => {
 
     expect(fake.chrome.contextMenus.create.mock.calls.map(([properties]) => properties.id)).toEqual([MENU_ITEM_ID]);
     expect(fake.chrome.contextMenus.onClicked.listeners).toHaveLength(1);
+  });
+
+  it('adds the right-click shortcut after grant and leaves toolbar actions available after revoke', async () => {
+    const menu = createMenu();
+    const { contextMenus, permissions } = menu.fake.chrome;
+    Reflect.deleteProperty(chrome, 'contextMenus');
+    menu.controller.start();
+    await settleWorker();
+    expect(contextMenus.onClicked.listeners).toHaveLength(0);
+
+    Reflect.set(chrome, 'contextMenus', contextMenus);
+    permissions.onAdded.fire({ permissions: ['contextMenus'] });
+    await settleWorker();
+    expect(menu.menuItem()).toBeDefined();
+    expect(contextMenus.onClicked.listeners).toHaveLength(1);
+
+    Reflect.deleteProperty(chrome, 'contextMenus');
+    permissions.onRemoved.fire({ permissions: ['contextMenus'] });
+    expect(contextMenus.onClicked.listeners).toHaveLength(0);
+    expect(await menu.controller.addTabPage(browserTab({ id: 7, url: 'https://example.com/', title: 'Example' })))
+      .toMatchObject({ status: 'added' });
   });
 
   it("follows the language picked in Lumno, not only the browser's", async () => {

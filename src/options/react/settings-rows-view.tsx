@@ -80,6 +80,7 @@ export type SettingsRowModel =
     rowId?: string;
     title: SettingsTitleModel;
     disabled?: boolean;
+    description?: string;
     // The slider's frame, which the page's styles size.
     hostId: string;
     slider: RangeSliderControlRenderModel;
@@ -349,7 +350,7 @@ function SettingsRow({ row, handlers }: { row: SettingsRowModel; handlers: Setti
     case 'slider':
       return (
         <div className={getRowClassName(row)} id={row.rowId} {...getDisabledProps(row.disabled)}>
-          <RowTitle title={row.title} />
+          <RowTitle description={row.description} title={row.title} />
           <div id={row.hostId}>
             <RangeSliderControl model={row.slider} onInput={(value) => handlers.onSlide?.(row.key, value)} />
           </div>

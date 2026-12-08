@@ -1,6 +1,7 @@
 // The browser's local sources a search reads (history, top sites,
 // bookmarks, open tabs), with short-lived caches the browser's own change
 // events invalidate.
+import { followBrowserDataPermissions } from '../../platform/browser-data-access';
 import * as BROWSER_PROFILE from '../../platform/browser-profile';
 import { getResolvedTabUrl, isLumnoSearchFallbackUrl } from '../browser-urls-service';
 import type { SearchPolicy } from '../../domain/search/types';
@@ -176,6 +177,18 @@ function ensureBookmarkTreeCacheListeners(): void {
   });
   bookmarkTreeCacheListenersBound = true;
 }
+
+followBrowserDataPermissions((changed) => {
+  invalidateLocalSearchSourceCaches();
+  if (changed.includes('history')) {
+    removeHanTitleHistoryItems(null);
+    localSearchSourceCacheListenersBound = false;
+  }
+  if (changed.includes('bookmarks')) {
+    invalidateBookmarkTreeCache();
+    bookmarkTreeCacheListenersBound = false;
+  }
+});
 
 function buildBookmarkNodeMap(tree: chrome.bookmarks.BookmarkTreeNode[] | null | undefined): Map<string, BookmarkNodeInfo> {
   const bookmarkNodeMap = new Map<string, BookmarkNodeInfo>();

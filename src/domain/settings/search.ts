@@ -51,6 +51,13 @@ const searchAutocompleteProvider = defineSetting({
   ))
 });
 
+const searchSwitchSuggestionsEnabled = defineSetting({
+  key: '_x_extension_search_switch_suggestions_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: flag(true)
+});
+
 // The browser content search lists; an empty list turns them all off. Older
 // versions stored a comma-separated string and other names for the types.
 const searchResultSourceTypes = defineSetting({
@@ -147,6 +154,24 @@ const siteSearchDisabled = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: opaque()
+});
+
+const siteSearchAvailability = defineSetting({
+  key: '_x_extension_site_search_availability_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: custom((value): Readonly<Record<string, boolean>> => Object.fromEntries(
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.entries(value).filter(([key, enabled]) => /^(?:builtin|custom):\S{1,160}$/.test(key) && typeof enabled === 'boolean')
+      : []
+  ))
+});
+
+const siteSearchAutocompleteEnabled = defineSetting({
+  key: '_x_extension_site_search_autocomplete_enabled_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: flag(true)
 });
 
 // The format belongs to domain/search/aggregate-search-store.ts.
@@ -277,8 +302,11 @@ export {
   searchResultSourceTypes,
   searchResultTabPosition,
   searchSelectionStats,
+  searchSwitchSuggestionsEnabled,
   searchSourceOrder,
   siteSearchCustom,
+  siteSearchAutocompleteEnabled,
+  siteSearchAvailability,
   siteSearchDisabled,
   siteSearchIconCache,
   siteThemeCache,

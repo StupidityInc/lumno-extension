@@ -210,6 +210,114 @@ afterEach(() => {
 });
 
 describe('Options page storage wiring', () => {
+  it('keeps quick answers off by default and saves an opt-in independently', async () => {
+    const chrome = await bootOptionsPage();
+    const calculator = toggle(SETTINGS.quickAnswerCalculator.key);
+    const color = toggle(SETTINGS.quickAnswerColor.key);
+    const units = toggle(SETTINGS.quickAnswerUnits.key);
+    const element = toggle(SETTINGS.quickAnswerElement.key);
+    expect([calculator.checked, color.checked, units.checked, element.checked]).toEqual([false, false, false, false]);
+
+    await act(async () => { calculator.click(); });
+    await vi.waitFor(() => expect(chrome.storage.local.values[SETTINGS.quickAnswerCalculator.key]).toBe(true));
+    expect([calculator.checked, color.checked, units.checked, element.checked]).toEqual([true, false, false, false]);
+  });
+
+  it('saves the quick answer preview size for this device', async () => {
+    const chrome = await bootOptionsPage();
+    const key = SETTINGS.quickAnswerSize.key;
+    const trigger = getTag(document, `[data-select="${key}"] ._x_extension_select_trigger_2024_unique_`, 'button');
+    expect(trigger.textContent).toContain('Small');
+    await act(async () => { trigger.click(); });
+    const large = getElement(document, `#${key}_control_menu [role="option"][data-value="large"]`);
+    await act(async () => {
+      large.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+      large.click();
+    });
+    await vi.waitFor(() => expect(chrome.storage.local.values[key]).toBe('large'));
+    expect(trigger.textContent).toContain('Large');
+  });
+
+  it('saves the color format and automatic-details preferences independently', async () => {
+    const chrome = await bootOptionsPage({}, { [SETTINGS.quickAnswerColor.key]: true });
+    const key = SETTINGS.quickAnswerColorPreview.key;
+    const trigger = getTag(document, `[data-select="${key}"] ._x_extension_select_trigger_2024_unique_`, 'button');
+    expect(trigger.textContent).toContain('HEX');
+    await act(async () => { trigger.click(); });
+    const rgb = getElement(document, `#${key}_control_menu [role="option"][data-value="rgb"]`);
+    await act(async () => {
+      rgb.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+      rgb.click();
+      toggle(SETTINGS.quickAnswerAutoDetails.key).click();
+    });
+    await vi.waitFor(() => expect(chrome.storage.local.values).toMatchObject({
+      [key]: 'rgb', [SETTINGS.quickAnswerAutoDetails.key]: true
+    }));
+    expect(trigger.textContent).toContain('RGB');
+  });
+
+  it('pauses the marked settings from the Fork features tab and preserves their values', async () => {
+    const settings = SETTINGS;
+    const chrome = await bootOptionsPage({
+      [settings.searchSwitchSuggestionsEnabled.key]: false,
+      [settings.siteSearchAvailability.key]: { 'builtin:yt': true },
+      [settings.siteSearchAutocompleteEnabled.key]: false
+    });
+    const master = () => toggle(settings.forkFeaturesEnabled.key);
+    await act(async () => { getTag(document, '[data-tab="fork"]', 'button').click(); });
+    expect(document.querySelector('[data-content="fork"][data-active="true"]')?.textContent).toContain('Web providers receive partial queries');
+    expect(master().checked).toBe(true);
+
+    await act(async () => { master().click(); });
+    await vi.waitFor(() => expect(chrome.storage.local.values[settings.forkFeaturesEnabled.key]).toBe(false));
+    const siteAutocomplete = toggle(`privacy-${settings.siteSearchAutocompleteEnabled.key}`);
+    const switchSuggestions = toggle(settings.searchSwitchSuggestionsEnabled.key);
+    const source = toggle('site-search-enabled-builtin:yt');
+    expect(siteAutocomplete.disabled).toBe(true);
+    expect(siteAutocomplete.checked).toBe(false);
+    expect(switchSuggestions.disabled).toBe(true);
+    expect(switchSuggestions.checked).toBe(false);
+    expect(source.disabled).toBe(true);
+    expect(source.checked).toBe(true);
+
+    await act(async () => { master().click(); });
+    await vi.waitFor(() => expect(chrome.storage.local.values[settings.forkFeaturesEnabled.key]).toBe(true));
+    expect(siteAutocomplete.disabled).toBe(false);
+    expect(switchSuggestions.disabled).toBe(false);
+    expect(source.disabled).toBe(false);
+    expect(siteAutocomplete.checked).toBe(false);
+    expect(source.checked).toBe(true);
+  });
+
+  it('keeps the master switch on if the browser rejects the pause', async () => {
+    const key = SETTINGS.forkFeaturesEnabled.key;
+    const chrome = createChromeStub({}, {});
+    const write = chrome.storage.local.set;
+    chrome.storage.local.set = (values, callback) => key in values
+      ? Promise.reject(new Error('Storage unavailable'))
+      : write(values, callback);
+    await bootOptionsPage({}, {}, chrome);
+    await act(async () => { getTag(document, '[data-tab="fork"]', 'button').click(); });
+    await act(async () => { toggle(key).click(); });
+
+    expect(toggle(key).checked).toBe(true);
+    expect(chrome.storage.local.values[key]).toBeUndefined();
+    expect(toggle(`privacy-${SETTINGS.siteSearchAutocompleteEnabled.key}`).disabled).toBe(false);
+  });
+
+  it('opens the related setting from a feature description', async () => {
+    await bootOptionsPage();
+    const target = getElement(document, '#lumno-browser-data-title');
+    const scroll = vi.fn();
+    Object.defineProperty(target, 'scrollIntoView', { value: scroll });
+    await act(async () => { getTag(document, '[data-tab="fork"]', 'button').click(); });
+    const button = getTags(document, '[data-content="fork"] button', 'button')
+      .find((button) => button.textContent?.includes('Browser permissions'));
+    await act(async () => { expectTag(button, 'button').click(); });
+    expect(document.querySelector('[data-content="general"][data-active="true"]')).not.toBeNull();
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalled());
+  });
+
   it('restores switches from storage, leaves missing values unwritten and becomes ready', async () => {
     const settings = SETTINGS;
     const chrome = await bootOptionsPage({
@@ -368,7 +476,7 @@ describe('Options page storage wiring', () => {
     expect(types()).toEqual(['topSite', 'bookmark', 'history']);
   });
 
-  it('removes site searches, follows ones added elsewhere and stores what changed', async () => {
+  it('toggles bundled site searches, removes custom ones and follows storage changes', async () => {
     const settings = SETTINGS;
     const chrome = await bootOptionsPage();
     const listKeys = (id: string) => Array.from(document.querySelectorAll(`#${id} > [data-key]`))
@@ -391,9 +499,14 @@ describe('Options page storage wiring', () => {
     };
 
     await vi.waitFor(() => expect(builtinKeys()).toContain('yt'));
-    await removeRow('_x_extension_site_search_builtin_list_2024_unique_', 'yt');
-    expect(chrome.storage.sync.values[settings.siteSearchDisabled.key]).toEqual(['yt']);
-    expect(builtinKeys()).not.toContain('yt');
+    const toggle = () => getTag(document, '#_x_extension_site_search_builtin_list_2024_unique_ [data-key="yt"] input[type="checkbox"]', 'input');
+    expect(toggle().checked).toBe(false);
+    await act(async () => { toggle().click(); });
+    await vi.waitFor(() => expect(chrome.storage.sync.values[settings.siteSearchAvailability.key]).toEqual({ 'builtin:yt': true }));
+    expect(toggle().checked).toBe(true);
+    await act(async () => { toggle().click(); });
+    await vi.waitFor(() => expect(chrome.storage.sync.values[settings.siteSearchAvailability.key]).toEqual({}));
+    expect(builtinKeys()).toContain('yt');
 
     // A provider added on another page shows once storage says so.
     await act(async () => {
@@ -406,11 +519,13 @@ describe('Options page storage wiring', () => {
     await removeRow('_x_extension_site_search_custom_list_2024_unique_', 'mdn');
     expect(chrome.storage.sync.values[settings.siteSearchCustom.key]).toEqual([]);
     await vi.waitFor(() => expect(customKeys()).toEqual([]));
-    expect(chrome.storage.sync.values[settings.siteSearchDisabled.key]).toEqual(['yt']);
+    expect(chrome.storage.sync.values[settings.siteSearchAvailability.key]).toEqual({});
   });
 
   it('binds the New Tab switches of the Appearance tab to their storage keys', async () => {
-    const chrome = await bootOptionsPage();
+    const stub = createChromeStub({}, {});
+    Reflect.set(stub, 'permissions', { contains: async ({ permissions }: { permissions: string[] }) => permissions.includes('bookmarks') });
+    const chrome = await bootOptionsPage({}, {}, stub);
     const switches: Array<[name: string, key: string, normalize: (value: unknown) => boolean]> = [
       ['newtab_time_seconds', SETTINGS.newtabTimeSecondsVisible.key, SETTINGS.newtabTimeSecondsVisible.parse],
       ['newtab_time_12_hour', SETTINGS.newtabTime12Hour.key, SETTINGS.newtabTime12Hour.parse],

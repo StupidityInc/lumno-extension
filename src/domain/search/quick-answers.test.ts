@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { classifyQuickAnswer, getQuickAnswer } from './quick-answers';
+
+const enabled = { calculator: true, color: true, units: true, element: true };
+
+describe('quick answers', () => {
+  it.each([
+    ['(6 * 9) + 1', '55'],
+    ['1 + 2 × (3 − -4)', '15'],
+    ['.1 + 0.2', '0.3'],
+    ['13 % 5', '3']
+  ])('calculates %s', (query, value) => {
+    expect(getQuickAnswer(query, enabled)).toEqual({ kind: 'calculator', value });
+  });
+
+  it.each(['2*(3+4', '1/(1/0)', '1 + 2 3', '2**4', '123', '2 + alert(1)', '9'.repeat(129)])('leaves %s without an answer', (query) => {
+    expect(getQuickAnswer(query, enabled)).toBeNull();
+  });
+
+  it('converts complete hexadecimal and RGB colors and validates channels', () => {
+    expect(getQuickAnswer('#abc', enabled)).toMatchObject({ kind: 'color', value: '#AABBCC', color: { formats: { rgb: 'rgb(170, 187, 204)' } } });
+    expect(getQuickAnswer('#12345678', enabled)).toMatchObject({ kind: 'color', value: '#12345678' });
+    expect(getQuickAnswer('rgb(52, 211, 153)', enabled)).toMatchObject({ kind: 'color', value: '#34D399' });
+    expect(getQuickAnswer('rgb(100% 50% 0% / 50%)', enabled)).toMatchObject({ kind: 'color', value: '#FF800080', color: { formats: { rgb: 'rgba(255, 128, 0, 0.5)' } } });
+    expect(getQuickAnswer('rgba(255, 0, 0, .5)', enabled)).toMatchObject({ kind: 'color', value: '#FF000080' });
+    expect(getQuickAnswer('rgb(256, 0, 0)', enabled)).toBeNull();
+    expect(getQuickAnswer('#ab', enabled)).toBeNull();
+    expect(getQuickAnswer('#fff; color: red', enabled)).toBeNull();
+  });
+
+  it('converts HSL and HWB with hue units and opacity', () => {
+    expect(getQuickAnswer('hsl(1turn 100% 50%)', enabled)).toMatchObject({ value: '#FF0000', color: { inputFormat: 'hsl', formats: { hwb: 'hwb(0 0% 0%)' } } });
+    expect(getQuickAnswer('hsla(-120deg, 100%, 50%, .5)', enabled)).toMatchObject({ value: '#0000FF80', color: { formats: { hsl: 'hsl(240 100% 50% / 0.5)' } } });
+    expect(getQuickAnswer('hwb(120 0% 0%)', enabled)).toMatchObject({ value: '#00FF00', color: { inputFormat: 'hwb' } });
+    expect(getQuickAnswer('hwb(90 60% 60% / 50%)', enabled)).toMatchObject({ value: '#80808080' });
+    expect(getQuickAnswer('hsl(180 110% 50%)', enabled)).toBeNull();
+    expect(classifyQuickAnswer('hsl(180deg 50%', enabled)).toBe('color');
+    expect(classifyQuickAnswer('hardware search', enabled)).toBeNull();
+  });
+
+  it.each([
+    ['12 IN to ft', '1 ft'], ['32°F to °C', '0 °C'], ['2 lb to kg', '0.907185 kg'], ['1 gal to L', '3.78541 L'],
+    ['2h to min', '120 min'], ['60 mph to km/h', '96.5606 km/h']
+  ])('converts %s', (query, value) => {
+    expect(getQuickAnswer(query, enabled)).toMatchObject({ kind: 'units', value });
+  });
+
+  it('offers equivalents from the same group and handles incomplete inputs', () => {
+    expect(getQuickAnswer('5km', enabled)).toMatchObject({ kind: 'units', source: '5 km', values: expect.arrayContaining(['3.10686 mi', '5000 m']) });
+    expect(getQuickAnswer('5 kg to ft', enabled)).toBeNull();
+    const partials = ['(6 *', '#a', '5 km t', 'rgb(12,', 'element'];
+    expect(partials.map((query) => classifyQuickAnswer(query, enabled))).toEqual(['calculator', 'color', 'units', 'color', 'element']);
+    expect(partials.every((query) => getQuickAnswer(query, enabled) === null)).toBe(true);
+    expect(classifyQuickAnswer('5 books to read', enabled)).toBeNull();
+  });
+
+  it('finds elements by symbol, number or name prefix once the keyword is typed', () => {
+    const iron = { symbol: 'Fe', name: 'Iron', number: 26 };
+    for (const query of ['element Fe', 'element 26', 'element iro']) {
+      const answer = getQuickAnswer(query, enabled);
+      expect(answer?.kind === 'element' && answer.elements[0]).toEqual(iron);
+    }
+    expect(getQuickAnswer('element Ir', enabled)).toMatchObject({ kind: 'element', value: 'Ir · Iridium' });
+    expect(getQuickAnswer('element 118', enabled)).toMatchObject({ kind: 'element', value: 'Og · Oganesson' });
+    expect(getQuickAnswer('Fe', enabled)).toBeNull();
+  });
+
+  it('recognizes only enabled answer types', () => {
+    const calculatorOnly = { calculator: true, color: false, units: false, element: false };
+    expect(classifyQuickAnswer('#abc', calculatorOnly)).toBeNull();
+    expect(classifyQuickAnswer('5 km to mi', calculatorOnly)).toBeNull();
+    expect(classifyQuickAnswer('2+2', calculatorOnly)).toBe('calculator');
+  });
+});

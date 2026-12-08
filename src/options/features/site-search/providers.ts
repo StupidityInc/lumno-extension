@@ -6,7 +6,7 @@
 import { readSiteSearchProviders } from '../../../domain/search/site-search-provider-reader';
 import type { SiteSearchProvider } from '../../../domain/search/types';
 import * as SearchSiteSearchProviders from '../../../domain/search/utils/site-search-providers';
-import { siteSearchCustom, siteSearchDisabled } from '../../../domain/settings/search';
+import { siteSearchAvailability, siteSearchCustom, siteSearchDisabled } from '../../../domain/settings/search';
 import * as LumnoMessaging from '../../../platform/messaging';
 import { readStoredSetting } from '../../../platform/settings-store';
 import type { SettingsStore } from '../../../platform/settings-store';
@@ -17,7 +17,6 @@ import {
   createSiteSearchModel,
   createSiteSearchProviderRefreshCoordinator,
   createSnapshotPersister,
-  getActiveBuiltinSiteSearchProviders,
   getSiteSearchBuiltinKey
 } from '../../options-site-search';
 import type {
@@ -31,6 +30,7 @@ interface SiteSearchProvidersState {
   defaults: SiteSearchProvider[];
   custom: SiteSearchProvider[];
   disabledKeys: ReadonlySet<string>;
+  availability?: Readonly<Record<string, boolean>>;
   // The stored providers have been read at least once.
   loaded: boolean;
   // Every custom provider has its stored id. Not while a refresh may still
@@ -67,8 +67,10 @@ function normalizeKeys(keys: Iterable<string>): string[] {
 // a built-in in its place.
 function getActiveProviders(state: SiteSearchProvidersState): SiteSearchProvider[] {
   return [
-    ...getActiveBuiltinSiteSearchProviders(state.defaults, state.custom, state.disabledKeys),
-    ...state.custom
+    ...state.defaults.filter((item) => !state.disabledKeys.has(item.key.toLowerCase()) && !state.custom.some((custom) =>
+      custom.key.toLowerCase() === item.key.toLowerCase() || custom.builtinKey === item.key.toLowerCase()
+    ) && SearchSiteSearchProviders.isSiteSearchEnabled(item, state.availability || {}, true)),
+    ...state.custom.filter((item) => SearchSiteSearchProviders.isSiteSearchEnabled(item, state.availability || {}, false))
   ];
 }
 
@@ -84,14 +86,10 @@ function isHelpCenterSearchEnabled(state: SiteSearchProvidersState): boolean | n
 // The providers an aggregate search can include: built-ins that are on and
 // custom providers with an id to refer to them by.
 function getAggregateSearchProviders(state: SiteSearchProvidersState): SiteSearchProvider[] {
-  const activeDefaults = state.defaults.filter((item) => {
-    const key = item.key.trim().toLowerCase();
-    return Boolean(key) && !state.disabledKeys.has(key);
-  });
-  const custom = state.customIdsReady
-    ? state.custom
-    : state.custom.filter((item) => String(item.id || '').trim());
-  return SearchSiteSearchProviders.mergeCustomProviders(activeDefaults, custom);
+  const active = getActiveProviders(state);
+  const custom = new Set(state.custom);
+  return active.filter((item) => state.customIdsReady || !custom.has(item) || Boolean(item.id))
+    .map((item) => custom.has(item) ? { ...item, _xIsCustom: true } : item);
 }
 
 class SiteSearchProviders {
@@ -124,6 +122,7 @@ class SiteSearchProviders {
     this.coordinator = createSiteSearchProviderRefreshCoordinator<SiteSearchProviderSnapshot, PreparedSiteSearchProviders>({
       apply: (prepared) => this.store.setState({
         defaults: prepared.defaults,
+        availability: this.settingsStore.get(siteSearchAvailability),
         custom: prepared.custom,
         disabledKeys: prepared.disabledKeys,
         customIdsReady: true,
@@ -159,7 +158,7 @@ class SiteSearchProviders {
 
   // Refreshes on every stored change, after any save's pause.
   followStorage(): () => void {
-    return this.settingsStore.subscribe([siteSearchCustom, siteSearchDisabled], () => {
+    return this.settingsStore.subscribe([siteSearchCustom, siteSearchDisabled, siteSearchAvailability], () => {
       this.coordinator.invalidate();
       const wait = this.refreshPausedUntil - Date.now();
       window.clearTimeout(this.refreshTimer);
@@ -206,6 +205,7 @@ class SiteSearchProviders {
         createId: () => createPersistentId('source'),
         custom: state.custom,
         defaults: state.defaults,
+        availability: state.availability,
         disabledKeys: state.disabledKeys,
         hasKeyConflict
       })
@@ -217,6 +217,31 @@ class SiteSearchProviders {
       return result;
     }
     return this.save(result.custom, result.disabledKeys);
+  }
+
+  async setEnabled(key: string, isBuiltin: boolean, enabled: boolean): Promise<void> {
+    const item = this.findProvider(key, isBuiltin);
+    if (!item || item.disabled) return;
+    const id = SearchSiteSearchProviders.getSiteSearchAvailabilityKey(item, isBuiltin);
+    await this.enqueue(async () => {
+      await this.settingsStore.include([siteSearchAvailability, siteSearchDisabled]);
+      const next = { ...this.settingsStore.get(siteSearchAvailability) };
+      if (enabled === !id.startsWith('builtin:')) {
+        delete next[id];
+      } else {
+        next[id] = enabled;
+      }
+      const storedDisabled = this.settingsStore.get(siteSearchDisabled);
+      const disabledKeys = new Set(Array.isArray(storedDisabled) ? normalizeKeys(storedDisabled.map(String)) : []);
+      if (isBuiltin && enabled) {
+        disabledKeys.delete(key.toLowerCase());
+      }
+      await this.settingsStore.setMany([
+        [siteSearchAvailability, next],
+        [siteSearchDisabled, [...disabledKeys]]
+      ]);
+      this.store.setState({ availability: next, disabledKeys });
+    });
   }
 
   // A built-in is turned off by its key; a custom provider is dropped, and
@@ -252,8 +277,17 @@ class SiteSearchProviders {
       return Boolean(key) && !defaultKeys.has(key) && !defaultKeys.has(builtinKey);
     });
     const disabledKeys = new Set<string>();
-    await this.enqueue(() => this.writeState(custom, disabledKeys));
-    this.store.setState({ custom, disabledKeys, customIdsReady: true });
+    await this.enqueue(async () => {
+      await this.settingsStore.include([siteSearchAvailability]);
+      const availability = Object.fromEntries(Object.entries(this.settingsStore.get(siteSearchAvailability))
+        .filter(([id]) => !id.startsWith('builtin:')));
+      await this.settingsStore.setMany([
+        [siteSearchCustom, normalizeProviders(custom)],
+        [siteSearchDisabled, []],
+        [siteSearchAvailability, availability]
+      ]);
+      this.store.setState({ custom, disabledKeys, availability, customIdsReady: true });
+    });
   }
 
   // Drops every custom provider; built-ins they replaced come back.
@@ -293,8 +327,9 @@ class SiteSearchProviders {
 
   private async loadSnapshot(): Promise<SiteSearchProviderSnapshot> {
     const defaults = await this.loadDefaults();
-    const [custom, disabled] = await Promise.all([this.loadCustom(defaults), this.loadDisabledKeys()]);
-    return { custom, defaults, disabled };
+    const [custom, disabled] = await Promise.all([this.loadCustom(defaults), this.loadDisabledKeys(),
+      this.settingsStore.include([siteSearchAvailability])]);
+    return { custom, defaults, disabled, availability: this.settingsStore.get(siteSearchAvailability) };
   }
 
   // The bundled providers, from the extension's data file or, failing

@@ -106,6 +106,11 @@ function createSiteSearchRuntime(deps: SiteSearchRuntimeDeps) {
         modeActions.clearSiteSearch();
       }
     }
+    const activeSite = searchMode.site;
+    if (activeSite && !isAggregateSearchProvider(activeSite) &&
+        !siteSearchCatalog.providers.some((item) => item.key === activeSite.key)) {
+      modeActions.clearSiteSearch();
+    }
     if (searchBox.modeController) {
       searchBox.modeController.refreshModeMenu();
     }

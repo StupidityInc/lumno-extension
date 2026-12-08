@@ -1,13 +1,15 @@
 // Suggestions from the default search engine: fetching them with a timeout,
 // and the requests a prefetch starts and the query that follows consumes.
 import type { MessageSender } from '../message-router';
+import { classifyQuickAnswer } from '../../domain/search/quick-answers';
+import { getQuickAnswerOptions, QUICK_ANSWER_SETTINGS } from '../../domain/settings/fork';
 import { getCustomSuggestionSource, getSuggestionSource } from '../../domain/search/suggestion-parsers';
 import type { SuggestionResponseKind } from '../../domain/search/suggestion-parsers';
 import type { EngineSuggestionRequest } from './types';
 import { defaultSearchEngineStateReady, getDefaultSearchEngineId } from './default-engine';
 import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
 import { normalizeEntries } from '../../domain/search/search-input-history';
-import { newtabPresentationMode, searchAutocompleteProvider, searchInputHistory, siteSearchCustom, siteSearchDisabled } from '../../domain/settings';
+import { forkFeaturesEnabled, newtabPresentationMode, searchAutocompleteProvider, searchInputHistory, siteSearchAvailability, siteSearchAutocompleteEnabled, siteSearchCustom, siteSearchDisabled } from '../../domain/settings';
 import { workerSettings } from '../worker-context';
 import { loadSiteSearchProviders } from './site-search-providers';
 
@@ -41,10 +43,10 @@ async function fetchSuggestionResponse(url: string, kind: SuggestionResponseKind
   if (!response || !response.ok) {
     return kind === 'json' ? null : '';
   }
-  return custom ? readCustomResponse(response) : kind === 'json' ? response.json() : response.text();
+  return custom ? readBoundedJson(response) : kind === 'json' ? response.json() : response.text();
 }
 
-async function readCustomResponse(response: Response): Promise<unknown> {
+async function readBoundedJson(response: Response): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) {
     return null;
@@ -81,9 +83,11 @@ async function fetchSearchSuggestionsForEngine(query: string, signal: AbortSigna
     return [];
   }
   await workerSettings.ready;
-  if (signal.aborted) {
+  if (signal.aborted || !workerSettings.get(forkFeaturesEnabled) ||
+      (siteKey !== undefined && !workerSettings.get(siteSearchAutocompleteEnabled))) {
     return [];
   }
+  if (siteKey === undefined && classifyQuickAnswer(query, getQuickAnswerOptions(workerSettings))) return [];
   const selected = workerSettings.get(searchAutocompleteProvider);
   if (siteKey === undefined && selected === 'local') {
     if (workerSettings.get(newtabPresentationMode)) {
@@ -285,7 +289,7 @@ function consumeSearchEngineSuggestionRequest(requestKey: string, query: unknown
   });
 }
 
-workerSettings.subscribe([searchAutocompleteProvider, newtabPresentationMode, siteSearchCustom, siteSearchDisabled], () => {
+workerSettings.subscribe([forkFeaturesEnabled, ...QUICK_ANSWER_SETTINGS, searchAutocompleteProvider, newtabPresentationMode, siteSearchAvailability, siteSearchAutocompleteEnabled, siteSearchCustom, siteSearchDisabled], () => {
   searchEngineSuggestionRequests.forEach((_request, key) => abortSearchEngineSuggestionRequest(key));
 });
 

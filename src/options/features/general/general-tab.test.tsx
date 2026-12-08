@@ -21,7 +21,7 @@ describe('Options General tab', () => {
   it('draws its sections in their order with a divider between each two', () => {
     const { host } = renderOptionsView(<GeneralTab />);
     const titles = getTags(host, '._x_extension_section_title_2024_unique_', 'p').map((title) => title.textContent);
-    expect(titles).toEqual(['全局设置', '功能', '搜索结果设置', '网页聚焦搜索浮层', '新标签页设置', '快捷键设置']);
+    expect(titles).toEqual(['全局设置', '功能', '搜索结果设置', 'Privacy Fork', '网页聚焦搜索浮层', '新标签页设置', '快捷键设置']);
   });
 
   it('holds the feedback section and lists picture-in-picture after the update notice, then the tab switcher, then the search results', () => {

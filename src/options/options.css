@@ -2599,6 +2599,55 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   justify-content: flex-end;
   width: 100%;
 }
+.lumno-fork-feature-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 18px 28px;
+  margin: 0;
+  padding: 12px var(--settings-content-edge-space) 20px;
+}
+
+.lumno-fork-feature-list dd {
+  margin-inline-start: 0;
+}
+
+.lumno-fork-setting-link {
+  color: var(--panel-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.lumno-fork-setting-link:hover {
+  text-decoration: underline;
+}
+
+.lumno-permission-dependency[data-disabled="true"] ._x_extension_setting_title_2024_unique_ {
+  opacity: 0.65;
+}
+
+[data-permission-blocked="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lumno-fork-source-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lumno-domain-blocklist-import summary {
+  cursor: pointer;
+}
+.lumno-domain-blocklist-import textarea {
+  width: 100%;
+  resize: vertical;
+}
 ._x_extension_shortcut_submit_primary_2024_unique_ {
   --settings-button-border-color: var(--lumno-color-primary-border);
   --settings-button-bg: var(--lumno-color-primary);

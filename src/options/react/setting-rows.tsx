@@ -23,6 +23,10 @@ export interface SettingToggleRowModel {
   unsupported?: SettingRowUnsupported | null;
 }
 
+export function SettingBadge({ label }: { label: string }) {
+  return <span className="_x_extension_shortcut_badge_2024_unique_ _x_extension_lab_beta_badge_2026_unique_">{label}</span>;
+}
+
 export function SettingTitle({
   id,
   title,
@@ -38,11 +42,7 @@ export function SettingTitle({
     <p className="_x_extension_setting_title_2024_unique_" id={id}>
       <span className="_x_extension_setting_title_with_icon_2024_unique_">
         <span>{title}</span>
-        {badge ? (
-          <span className="_x_extension_shortcut_badge_2024_unique_ _x_extension_lab_beta_badge_2026_unique_">
-            {badge}
-          </span>
-        ) : null}
+        {badge ? <SettingBadge label={badge} /> : null}
         {info ? <InfoButton tooltip={info} /> : null}
         {action}
       </span>

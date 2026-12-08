@@ -1,6 +1,7 @@
 import * as SettingsStorage from '../../platform/settings-storage';
 import { motionEffectsEnabled } from '../../domain/settings/appearance';
 import { overlayEnterAnimation, overlayOpenTabsDefaultVisible } from '../../domain/settings/overlay-panel';
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 // The panel's entry motion: when to skip it, the start and reveal
 // transforms, and playing, tracking and cleaning up the enter animation.
@@ -78,7 +79,7 @@ function createEntryMotion(deps: EntryMotionDeps) {
   }
 
   function getOverlayElasticEntryScaleStart(): number {
-    return settings.isLoaded() && settings.get(overlayOpenTabsDefaultVisible)
+    return settings.isLoaded() && settings.get(searchSwitchSuggestionsEnabled) && settings.get(overlayOpenTabsDefaultVisible)
       ? OVERLAY_ELASTIC_OPEN_TABS_ENTRY_SCALE_START
       : OVERLAY_ELASTIC_ENTRY_SCALE_START;
   }

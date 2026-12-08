@@ -1,5 +1,6 @@
 // The settings the service worker reads, loaded into one store
 // (worker-context.ts) on every wake.
+import { forkFeaturesEnabled, QUICK_ANSWER_SETTINGS } from '../domain/settings/fork';
 import type { Setting } from '../domain/settings/define';
 import {
   documentPipEnabled,
@@ -34,6 +35,9 @@ import {
   searchInputHistory,
   searchResultTabPosition,
   searchSelectionStats,
+  searchSwitchSuggestionsEnabled,
+  siteSearchAvailability,
+  siteSearchAutocompleteEnabled,
   siteSearchCustom,
   siteSearchDisabled
 } from '../domain/settings/search';
@@ -69,6 +73,8 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   pinnedRecentSites,
   progressTrackingEnabled,
   defaultSearchEngine,
+  siteSearchAvailability,
+  siteSearchAutocompleteEnabled,
   siteSearchCustom,
   siteSearchDisabled,
   aggregateSearches,
@@ -78,6 +84,7 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   searchInputHistory,
   ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   searchResultTabPosition,
+  searchSwitchSuggestionsEnabled,
   searchFuzzyPinyinEnabled,
   searchSelectionStats,
   faviconRequestBlacklist,
@@ -88,7 +95,9 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   newtabShortcutIcons,
   newtabShortcutFaviconCache,
   shortcutFolderBindings,
-  webdavStatus
+  webdavStatus,
+  forkFeaturesEnabled,
+  ...QUICK_ANSWER_SETTINGS
 ]);
 
 export { WORKER_SETTINGS };

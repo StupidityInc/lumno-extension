@@ -1,6 +1,8 @@
 // A local search for the overlay and New Tab: reads the sources the reader
 // keeps on, collects one row per page, ranks them, and falls back to other
 // keyboard layouts when nothing matched.
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
+import { workerSettings } from '../worker-context';
 import type { BlacklistRule } from '../../domain/blacklist-utils';
 import type {
   SearchPolicy,
@@ -195,7 +197,11 @@ async function getSearchSuggestions(query: unknown, options?: SearchSuggestionOp
     isOwnExtensionUrl
   };
   const sourceTypes = await readSourceTypes(requestOptions);
-  const run: SearchRun = { context, policy, scoreOptions, sourceTypes, options: requestOptions };
+  const optionsForRun = {
+    ...requestOptions,
+    includeOpenTabs: requestOptions.includeOpenTabs !== false && workerSettings.get(searchSwitchSuggestionsEnabled)
+  };
+  const run: SearchRun = { context, policy, scoreOptions, sourceTypes, options: optionsForRun };
   try {
     const matches = await readSourceMatches(run);
     const set = await collectSuggestions(run, matches);
@@ -203,7 +209,7 @@ async function getSearchSuggestions(query: unknown, options?: SearchSuggestionOp
     rows = SearchBrandSuggestions.filterSearchSuggestionsBySourceTypes(rows, sourceTypes);
     rows = SearchBrandSuggestions.applySearchSuggestionHostDiversity(rows, { context });
     if (rows.length === 0 && requestOptions.keyboardLayoutRetry !== false) {
-      return getKeyboardLayoutSuggestions(context, requestOptions, policy, getSearchSuggestions);
+      return getKeyboardLayoutSuggestions(context, optionsForRun, policy, sourceTypes, getSearchSuggestions);
     }
     return rows.map((row) => attachSuggestionTitleHighlight(row, context, scoreOptions));
   } catch (error) {

@@ -1,6 +1,6 @@
 // Retrying a search that found nothing with the query read in other
 // keyboard layouts.
-import type { SearchPolicy, SearchQueryContext } from '../../domain/search/types';
+import type { SearchPolicy, SearchQueryContext, SearchSourceType } from '../../domain/search/types';
 import {
   getCachedBookmarkItemsOrWarm,
   getCachedFallbackHistoryItemsOrWarm,
@@ -25,6 +25,7 @@ async function getKeyboardLayoutSuggestions(
   context: SearchQueryContext,
   requestOptions: SearchSuggestionOptions,
   searchPolicy: Readonly<SearchPolicy>,
+  sourceTypes: readonly SearchSourceType[],
   search: (query: string, options: SearchSuggestionOptions) => Promise<SuggestionRow[]>
 ): Promise<SuggestionRow[]> {
   const candidates = SearchKeyboardLayouts.getSearchKeyboardLayoutQueries(context.lookupQuery);
@@ -32,9 +33,9 @@ async function getKeyboardLayoutSuggestions(
     return [];
   }
   const corpora: ReadonlyArray<ReadonlyArray<{ title?: string }>> = await Promise.all([
-    getCachedFallbackHistoryItemsOrWarm(searchPolicy),
-    getCachedBookmarkItemsOrWarm(),
-    getTopSitesCached(),
+    sourceTypes.includes('history') ? getCachedFallbackHistoryItemsOrWarm(searchPolicy) : [],
+    sourceTypes.includes('bookmark') ? getCachedBookmarkItemsOrWarm() : [],
+    sourceTypes.includes('topSite') ? getTopSitesCached() : [],
     requestOptions.includeOpenTabs !== false ? getOpenTabSearchItems() : Promise.resolve([])
   ]);
   const readings = candidates.filter((reading) => corpora.some((items) => (

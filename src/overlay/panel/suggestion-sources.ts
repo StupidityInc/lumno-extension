@@ -2,6 +2,7 @@
 // answers, and the update that merges local, tab and remote results.
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
 import type { SiteSearchProvider } from '../../domain/search/types';
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
 import { themeMode } from '../../domain/settings/appearance';
 import type { SuggestionsShownState } from '../../shared/react/search/suggestion-list/types';
 import type { Store } from '../../shared/state/store';
@@ -335,6 +336,9 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
             ...suggestions.filter((row) => row.type === 'siteSearch' && row.provider === activeProvider)
           ] : [])
           : (modeCommandActive ? [...preSuggestions] : [...preSuggestions, ...newTabRows, ...suggestions])));
+      if (!settings.get(searchSwitchSuggestionsEnabled)) {
+        allSuggestions = allSuggestions.filter((row) => row.type !== 'openTab');
+      }
       allSuggestions.forEach((item) => {
         if (!item || !item.url) {
           return;

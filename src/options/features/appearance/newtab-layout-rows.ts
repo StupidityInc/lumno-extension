@@ -36,6 +36,8 @@ interface NewtabLayoutValues {
   shortcutSize: number;
   shortcutGap: number;
   bookmarkCount: number;
+  bookmarksAllowed: boolean;
+  historyAllowed: boolean;
   bookmarkColumns: number;
   folderIcons: boolean;
   recentCount: number;
@@ -178,6 +180,8 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
 }
 
 function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRowModel[] {
+  const disabled = !values.bookmarksAllowed;
+  const permissionMessage = t('settings_permission_bookmarks_required', 'Grant Bookmarks access in Privacy → Browser permissions to use bookmark controls.');
   const adaptiveCount = t(
     'settings_bookmark_adaptive_count_tooltip',
     '该值为宽度充足时的最大数量，实际显示数量会根据可用空间自适应。'
@@ -188,11 +192,15 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
       type: 'slider',
       key: bookmarkCount.key,
       rowId: '_x_extension_bookmark_rows_setting_row_2026_unique_',
+      className: 'lumno-permission-dependency',
       compact: false,
+      disabled,
+      description: disabled ? permissionMessage : undefined,
       title: { text: t('settings_bookmarks_title', '书签行数'), info: adaptiveCount },
       hostId: '_x_extension_bookmark_rows_control_2026_unique_',
       slider: {
         ariaLabel: t('settings_bookmarks_title', 'Bookmark rows'),
+        disabled,
         id: '_x_extension_bookmark_rows_slider_2026_unique_',
         min: 0,
         max: 8,
@@ -218,10 +226,12 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
           rowId: '_x_extension_bookmark_columns_setting_row_2026_unique_',
           compact: false,
           subrow: true,
+          disabled,
           title: { text: t('settings_bookmark_columns_title', '书签每行数量'), info: adaptiveCount },
           hostId: '_x_extension_bookmark_columns_control_2026_unique_',
           slider: {
             ariaLabel: t('settings_bookmark_columns_title', 'Bookmarks per row'),
+            disabled,
             id: '_x_extension_bookmark_columns_slider_2026_unique_',
             min: 4,
             max: 8,
@@ -239,10 +249,12 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
           key: bookmarkFolderIconsVisible.key,
           rowId: '_x_extension_bookmark_folder_icons_visible_row_2026_unique_',
           subrow: true,
+          disabled,
           title: { text: folderIconsTitle },
           toggle: {
             id: '_x_extension_bookmark_folder_icons_visible_toggle_2026_unique_',
             checked: values.folderIcons,
+            disabled,
             ariaLabel: folderIconsTitle,
             ariaLabelKey: 'settings_bookmark_folder_icons_visible_title'
           }
@@ -254,8 +266,11 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
 
 function getRecentRow(t: GetMessage, values: NewtabLayoutValues): RecentSitesRowModel {
   const count = values.recentCount;
+  const historyMessage = values.historyAllowed ? undefined
+    : t('settings_permission_recent_history_required', 'Recently visited cards require History access in Privacy → Browser permissions.');
   return {
     title: t('settings_recent_sites_title', '站点卡片'),
+    description: historyMessage,
     count: {
       ariaLabel: t('settings_recent_sites_title', 'Recent site cards'),
       id: '_x_extension_recent_count_slider_2026_unique_',
@@ -274,7 +289,7 @@ function getRecentRow(t: GetMessage, values: NewtabLayoutValues): RecentSitesRow
         activeValue: values.recentMode,
         dataAttribute: 'data-recent-mode',
         items: [
-          { value: 'latest', labelKey: 'recent_mode_latest', label: t('recent_mode_latest', '最近访问') },
+          { value: 'latest', labelKey: 'recent_mode_latest', label: t('recent_mode_latest', '最近访问'), disabledReason: historyMessage },
           { value: 'most', labelKey: 'recent_mode_most', label: t('recent_mode_most', '最常访问') }
         ],
         select: { id: '_x_extension_recent_mode_select_2024_unique_' }

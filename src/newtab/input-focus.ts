@@ -275,6 +275,7 @@ function createInputFocus(deps: InputFocusDeps) {
       return;
     }
     const activeElement = document.activeElement;
+    if (activeElement?.closest('[data-quick-answer-details]')) return;
     if (searchBox.inputParts && activeElement === searchBox.inputParts.icon) {
       return;
     }

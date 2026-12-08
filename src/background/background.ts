@@ -89,7 +89,7 @@ import {
   SITE_SEARCH_MESSAGE_HANDLERS,
   readSiteSearchProvider
 } from './site-search-service';
-import { selectionQuickActionsEnabled, siteSearchCustom, siteSearchDisabled } from '../domain/settings';
+import { selectionQuickActionsEnabled, siteSearchAvailability, siteSearchCustom, siteSearchDisabled } from '../domain/settings';
 import {
   PINYIN_DATA_SCRIPT_PATH,
   SHOW_SEARCH_COMMAND_NAME,
@@ -342,7 +342,7 @@ const handleWebDavMessage: BackgroundHandler<'webdav'> = (message, sender, sendR
 };
 
 // The page context menu item that adds the page to the New Tab shortcuts.
-if (pageShortcutMenuController) pageShortcutMenuController.start();
+pageShortcutMenuController.start();
 
 // Link preview: Shift+click opens a link in a small window over the page.
 const linkPreviewService = Service.createLinkPreviewService({ chromeApi: chrome, settingsStore: workerSettings });
@@ -489,4 +489,4 @@ workerSettings.subscribe(SITE_SEARCH_SHORTCUT_ICON_SETTINGS, () => {
 });
 
 // Changed site searches get their icons.
-workerSettings.subscribe([siteSearchCustom, siteSearchDisabled], () => warmSiteSearchProviderIcons());
+workerSettings.subscribe([siteSearchCustom, siteSearchDisabled, siteSearchAvailability], () => warmSiteSearchProviderIcons());

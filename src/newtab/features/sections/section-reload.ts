@@ -1,5 +1,6 @@
 // Reloads the recent and bookmark sections when tabs, history or
 // bookmarks change elsewhere, once the page is visible again.
+import { followBrowserDataPermissions } from '../../../platform/browser-data-access';
 import type { BookmarksRuntime } from '../../bookmarks/bookmarks-runtime';
 import type { RecentSourceReads } from '../../recent/recent-source-reads';
 import type { ShortcutList } from '../../shortcuts/shortcut-list';
@@ -115,6 +116,13 @@ function createSectionReload(deps: SectionReloadDeps) {
   }
 
   bindRecentAndBookmarkChangeListeners();
+  followBrowserDataPermissions((changed) => {
+    if (changed.includes('history') || changed.includes('topSites')) {
+      recentSourceReads.release();
+      markRecentDataDirty();
+      scheduleRecentReloadIfVisible();
+    }
+  });
 
   return {
     scheduleRecentReloadIfVisible,

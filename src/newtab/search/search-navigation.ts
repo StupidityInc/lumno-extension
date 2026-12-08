@@ -5,6 +5,7 @@ import type { Suggestion } from '../../shared/react/search/suggestion-list/types
 import type { FormatMessage } from '../newtab-types';
 import type { SlashCommand } from './search-types';
 import * as SearchNavigationMatching from '../../domain/search/utils/navigation-matching';
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { SettingsStore } from '../../platform/settings-store';
 import { QuickNavigation } from '../../shared/search-panel/quick-navigation';
@@ -65,7 +66,7 @@ function createSearchNavigation(deps: SearchNavigationDeps) {
   }
 
   function getMatchedOpenTabForSuggestion(suggestion: Suggestion | null | undefined): OverlayTab | null {
-    if (!suggestion || !suggestion.url || openTabs.tabs.length === 0) {
+    if (settings.get(searchSwitchSuggestionsEnabled) === false || !suggestion || !suggestion.url || openTabs.tabs.length === 0) {
       return null;
     }
     const target = normalizeTabMatchUrl(suggestion.url);
@@ -95,7 +96,7 @@ function createSearchNavigation(deps: SearchNavigationDeps) {
     if (!suggestion || typeof suggestion._xMatchedTabId !== 'number') {
       return false;
     }
-    if (!settings.get(overlayTabPriority)) {
+    if (settings.get(searchSwitchSuggestionsEnabled) === false || !settings.get(overlayTabPriority)) {
       return false;
     }
     return true;

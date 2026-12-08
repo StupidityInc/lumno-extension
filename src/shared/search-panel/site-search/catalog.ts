@@ -8,26 +8,20 @@ import type { AggregateSearch } from '../../../domain/search/aggregate-search-st
 import { readSiteSearchProviders } from '../../../domain/search/site-search-provider-reader';
 import type { SiteSearchProvider } from '../../../domain/search/types';
 import * as SearchSiteSearchProviders from '../../../domain/search/utils/site-search-providers';
-import { aggregateSearches, siteSearchCustom, siteSearchDisabled } from '../../../domain/settings/search';
+import { aggregateSearches, siteSearchAvailability, siteSearchCustom, siteSearchDisabled } from '../../../domain/settings/search';
 import * as LumnoAggregateSearchStorage from '../../../platform/aggregate-search-storage';
 import type { SettingsStore } from '../../../platform/settings-store';
 import * as SITE_SEARCH_STORE from '../../search/site-search-store';
 import { createStore } from '../../state/store';
 import type { Store } from '../../state/store';
-import type { DefaultSearchEngine } from '../default-engine';
 
-const CATALOG_SETTINGS = [siteSearchCustom, siteSearchDisabled, aggregateSearches];
-
-function getProviderId(provider: Partial<SiteSearchProvider> | null | undefined): string {
-  return SearchSiteSearchProviders.getSearchModeProviderId(provider);
-}
+const CATALOG_SETTINGS = [siteSearchCustom, siteSearchDisabled, siteSearchAvailability, aggregateSearches];
 
 class SiteSearchCatalog {
   // The bundled providers, for when the stored list is not read yet.
   readonly defaults: SiteSearchProvider[] = SearchSiteSearchProviders.getDefaultSiteSearchProviders();
   readonly store: Store<{ revision: number }> = createStore({ revision: 0 });
   private readonly settings: SettingsStore;
-  private readonly engine: DefaultSearchEngine;
   private providerList: SiteSearchProvider[] | null;
   private providerVersion = 0;
   private providerLoad: Promise<SiteSearchProvider[]> | null = null;
@@ -36,20 +30,22 @@ class SiteSearchCatalog {
   private aggregateLoad: Promise<AggregateSearch[]> | null = null;
 
   // The surface may already hold the providers the worker read.
-  constructor(settings: SettingsStore, engine: DefaultSearchEngine, initialProviders: SiteSearchProvider[] = []) {
+  constructor(settings: SettingsStore, initialProviders: SiteSearchProvider[] = []) {
     this.settings = settings;
-    this.engine = engine;
     this.providerList = initialProviders.length > 0 ? initialProviders : null;
   }
 
   // The stored providers, or null until they are read.
   get loadedProviders(): SiteSearchProvider[] | null {
-    return this.providerList;
+    return this.providerList === null ? null : this.providers;
   }
 
   // The stored providers, or the bundled ones until those are read.
   get providers(): SiteSearchProvider[] {
-    return this.providerList && this.providerList.length > 0 ? this.providerList : this.defaults;
+    const availability = this.settings.get(siteSearchAvailability);
+    return (this.providerList ?? this.defaults).filter((item) =>
+      SearchSiteSearchProviders.isSiteSearchEnabled(item, availability, item._xIsCustom !== true)
+    );
   }
 
   get aggregates(): AggregateSearch[] {
@@ -59,12 +55,7 @@ class SiteSearchCatalog {
   // The providers the mode menu offers: the stored ones, with the default
   // search engine first when the list lacks it.
   get modeProviders(): SiteSearchProvider[] {
-    const providers = this.providers;
-    const engineProvider = SearchSiteSearchProviders.getSearchEngineSiteSearchProvider(this.engine.engine, providers);
-    if (!engineProvider || providers.some((provider) => getProviderId(provider) === getProviderId(engineProvider))) {
-      return providers;
-    }
-    return [engineProvider].concat(providers);
+    return this.providers;
   }
 
   // The providers a typed trigger can switch to: the site searches and
@@ -83,7 +74,7 @@ class SiteSearchCatalog {
   // until the returned function stops it.
   follow(): () => void {
     const unsubscribes = [
-      this.settings.subscribe([siteSearchCustom, siteSearchDisabled], () => void this.reloadProviders()),
+      this.settings.subscribe([siteSearchCustom, siteSearchDisabled, siteSearchAvailability], () => void this.reloadProviders()),
       this.settings.subscribe(aggregateSearches, () => this.readStoredAggregates())
     ];
     void this.settings.include(CATALOG_SETTINGS);
@@ -97,7 +88,7 @@ class SiteSearchCatalog {
       return this.providerLoad;
     }
     if (this.providerList) {
-      return Promise.resolve(this.providerList);
+      return Promise.resolve(this.providers);
     }
     return this.beginProviderLoad(() => SITE_SEARCH_STORE.loadSiteSearchProviders({
       chromeApi: chrome,
@@ -143,12 +134,15 @@ class SiteSearchCatalog {
     this.providerVersion += 1;
     this.providerLoad = null;
     const settings = this.settings;
-    return this.beginProviderLoad(() => settings.include([siteSearchCustom, siteSearchDisabled]).then(() => {
+    return this.beginProviderLoad(() => settings.include([siteSearchCustom, siteSearchDisabled, siteSearchAvailability]).then(() => {
       const storedDisabledKeys: unknown = settings.get(siteSearchDisabled);
+      const disabledKeys = Array.isArray(storedDisabledKeys) ? storedDisabledKeys : [];
+      const custom = readSiteSearchProviders(settings.get(siteSearchCustom));
+      const replaced = new Set(custom.map((item) => item.builtinKey).filter(Boolean));
       return SITE_SEARCH_STORE.mergeStoredProviders(
-        this.defaults,
-        readSiteSearchProviders(settings.get(siteSearchCustom)),
-        Array.isArray(storedDisabledKeys) ? storedDisabledKeys : [],
+        this.defaults.filter((item) => !replaced.has(item.key)),
+        custom,
+        disabledKeys,
         SearchSiteSearchProviders.mergeCustomProviders
       );
     }));
@@ -175,7 +169,7 @@ class SiteSearchCatalog {
       if (isCurrent()) {
         this.providerList = list;
         this.store.setState((state) => ({ revision: state.revision + 1 }));
-        return list;
+        return this.providers;
       }
       return this.providerList || [];
     }).catch(() => {

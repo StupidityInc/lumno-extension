@@ -411,7 +411,7 @@
     "message": "제외 규칙 지우기"
   },
   "settings_search_autocomplete_provider": {
-    "message": "자동 완성 제공업체"
+    "message": "일반 검색 제안"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "웹 제공업체는 입력 중인 검색어를 받습니다. 이 설정은 일반 검색 제안에만 적용됩니다."
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "검색 결과와 새 탭 페이지에서 숨길 웹사이트를 추가하세요."
+  },
+  "settings_search_switch_suggestions": {
+    "message": "탭 전환 제안"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "검색 소스 사용"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "Lumno가 사용할 수 있는 권한을 선택하세요. 권한을 켜면 브라우저가 확인을 요청할 수 있습니다."
+  },
+  "settings_tab_fork": {
+    "message": "포크 기능"
+  },
+  "settings_fork_badge": {
+    "message": "포크"
+  },
+  "settings_fork_enabled": {
+    "message": "포크 기능 사용"
+  },
+  "settings_privacy_browser_access": {
+    "message": "브라우저 권한"
+  },
+  "settings_quick_answers_title": {
+    "message": "빠른 답변"
+  },
+  "settings_quick_answers_help": {
+    "message": "Lumno에 입력하는 동안 답변을 표시합니다. 처리는 이 기기에서 이루어집니다."
+  },
+  "settings_quick_answers_calculator": {
+    "message": "계산기"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "(6 * 9) + 1을 입력해 보세요."
+  },
+  "settings_quick_answers_units": {
+    "message": "단위 변환"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "길이, 온도, 질량, 부피, 속도, 시간을 변환합니다. 5 km 또는 72 F to C를 입력해 보세요."
+  },
+  "settings_quick_answers_element": {
+    "message": "원소 검색"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "실험 기능입니다. element Fe, element oxygen, element 26을 입력하면 원소 기호와 원자 번호를 볼 수 있습니다."
+  },
+  "settings_quick_answers_size": {
+    "message": "미리보기 크기"
+  },
+  "settings_quick_answers_color": {
+    "message": "색상 미리보기"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "#34D399, rgb(52, 211, 153) 또는 hsl(158 64% 52%)를 입력하세요. 색상 견본을 열면 형식을 비교할 수 있습니다."
+  },
+  "settings_quick_answers_size_small": {
+    "message": "작게"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "세부정보 자동 열기"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "입력하는 동안 색상 형식, 단위 변환 결과, 원소 정보를 검색 결과 위에 표시합니다."
+  },
+  "settings_quick_answers_color_format": {
+    "message": "입력란 옆 색상 형식"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "입력과 동일"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "크게"
+  },
+  "search_quick_answer_details": {
+    "message": "빠른 답변 세부정보"
+  },
+  "search_quick_answer_element": {
+    "message": "원소"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "원자 번호"
+  },
+  "settings_fork_help": {
+    "message": "끄면 자동 완성과 빠른 답변이 일시 중지되고 표시된 설정의 편집이 잠깁니다. 브라우저 권한은 계속 변경할 수 있으며, 저장된 검색 소스, 결과 표시 설정, 차단 규칙은 계속 적용됩니다."
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "기기의 검색 기록이나 웹 제공업체를 선택합니다. 웹 제공업체는 입력 중인 검색어를 받습니다."
+  },
+  "settings_fork_site_detail": {
+    "message": "사용자 지정 검색 소스 안에서 검색할 때 HTTPS 엔드포인트로 검색어를 제안할 수 있습니다."
+  },
+  "settings_fork_switch_detail": {
+    "message": "검색 결과에서 이미 열려 있는 탭으로 전환할지 선택합니다."
+  },
+  "settings_fork_sources_detail": {
+    "message": "검색 범위에 표시할 엔진과 웹사이트를 선택합니다. 기본 제공 소스는 처음에 꺼져 있습니다."
+  },
+  "settings_fork_permissions_detail": {
+    "message": "각 권한의 역할을 확인합니다. 포크 기능이 일시 중지된 상태에서도 권한을 허용하거나 취소할 수 있습니다."
+  },
+  "settings_fork_privacy_detail": {
+    "message": "고급 아이콘, 링크 미리보기, 선택 동작, 진행 상태 추적 설정을 한곳에서 찾을 수 있습니다."
+  },
+  "settings_permission_history_impact": {
+    "message": "취소하면 방문 기록 검색 결과와 최근 방문 카드가 표시되지 않고 진행 상태 추적에 쓰이는 방문 정보가 줄어듭니다."
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "취소하면 북마크 검색 결과와 새 탭의 북마크 목록 및 폴더 기능이 숨겨집니다."
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "취소하면 검색 결과와 새 탭 카드에서 브라우저의 자주 방문한 사이트가 제외됩니다. 방문 기록이 허용된 경우에는 계속 사용할 수 있습니다."
+  },
+  "settings_permission_context_menus": {
+    "message": "마우스 오른쪽 버튼 메뉴"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "취소하면 오른쪽 버튼 메뉴에서 Lumno 바로가기를 추가할 수 없습니다. 도구 모음의 Lumno 버튼에서는 계속 추가할 수 있습니다."
+  },
+  "settings_permission_web_request": {
+    "message": "링크 미리보기 리디렉션"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "취소하면 브라우저가 미리보기 프레임의 리디렉션을 Lumno에 알리지 않습니다. 다른 사이트로 이동하는 일부 미리보기는 열리지 않을 수 있습니다."
+  },
+  "settings_permission_result_types": {
+    "message": "흐리게 표시된 결과 유형에는 개인정보 보호 → 브라우저 권한에서 접근 허용이 필요합니다."
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "북마크 설정을 사용하려면 개인정보 보호 → 브라우저 권한에서 북마크 접근을 허용하세요."
+  },
+  "settings_permission_recent_history_required": {
+    "message": "최근 방문 카드를 사용하려면 개인정보 보호 → 브라우저 권한에서 방문 기록을 허용하세요."
+  },
+  "settings_privacy_title": {
+    "message": "개인정보 보호"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "사이트 자동 완성 요청"
+  },
+  "blacklist_import_domains": {
+    "message": "도메인 가져오기"
+  },
+  "blacklist_import_domains_help": {
+    "message": "한 줄에 하나의 도메인을 붙여넣으세요. 각 규칙은 Lumno 결과에서 해당 도메인과 하위 도메인을 숨깁니다."
+  },
+  "blacklist_import_invalid_line": {
+    "message": "{line}번째 줄에는 도메인 이름이 필요합니다."
+  },
+  "blacklist_import_too_large": {
+    "message": "이 도메인을 추가하면 전역 차단 목록의 저장 한도를 초과합니다."
   },
   "blacklist_group_custom": {
     "message": "전체 차단"

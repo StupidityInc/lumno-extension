@@ -63,6 +63,26 @@ async function confirmClear(host: HTMLElement, id: string): Promise<void> {
 afterEach(cleanUpOptionsViews);
 
 describe('Options Blacklist tab', () => {
+  it('merges a pasted domain list without replacing existing rules', async () => {
+    const { host, writes, settings, refreshed } = setUp();
+    const existing = { pattern: 'keep.example/path', matchModes: ['exact'] };
+    await settings.change(Settings.searchBlacklist, [existing]);
+    const details = getTag(host, '.lumno-domain-blocklist-import', 'details');
+    details.open = true;
+    const field = getTag(details, 'textarea', 'textarea');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(field, 'example.org\nwww.example.org\nother.example');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => { getTag(details, 'button', 'button').click(); });
+    await settings.settle();
+    expect(writes).toContainEqual({ [SEARCH_KEY]: [existing,
+      { pattern: 'example.org', matchModes: ['suffix'] },
+      { pattern: 'other.example', matchModes: ['suffix'] }
+    ] });
+    expect(refreshed).toEqual(['recent']);
+  });
+
   it('draws both rule lists empty, with enhanced fetching on', () => {
     const { host } = setUp();
     [

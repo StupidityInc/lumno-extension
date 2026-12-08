@@ -51,7 +51,7 @@ interface SearchBoxDeps {
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
   locale: Pick<SurfaceLocale, 'store' | 't' | 'formatMessage'>;
-  settings: Pick<SettingsStore, 'get'>;
+  settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
   suggestionItems: ViewOption<'items'>;
   t: Translate;
   formatMessage: FormatMessage;
@@ -79,6 +79,7 @@ interface SearchBoxDeps {
   getBrowserPageFaviconUrl: ViewOption<'getBrowserPageFaviconUrl'>;
   getPageFaviconRenderCandidates: ViewOption<'getPageFaviconRenderCandidates'>;
   setSuggestionsVisible: ViewOption<'setSuggestionsVisible'>;
+  updateSuggestionsFloatingLayout(): void;
   resultActivation: ResultActivation;
   activateRenderedSuggestion: ViewOption<'onActivateSuggestion'>;
   deleteRenderedHistorySuggestion: ViewOption<'onDeleteHistory'>;
@@ -141,6 +142,7 @@ function createSearchBox(deps: SearchBoxDeps) {
     focusPress,
     searchLayer,
     suggestionsContainer,
+    updateSuggestionsFloatingLayout,
     suggestionInputPreview,
     searchBox,
     suggestionSource,
@@ -346,6 +348,7 @@ function createSearchBox(deps: SearchBoxDeps) {
     inputId: '_x_extension_newtab_search_input_2024_unique_',
     iconId: '_x_extension_newtab_search_icon_2024_unique_',
     placeholder: t('search_placeholder', 'Search or enter URL…'),
+    quickAnswer: { settings, query: searchQuery, mode: searchMode.store, detailsHost: searchLayer, t },
     modeBadge: {
       id: '_x_extension_newtab_mode_badge_2024_unique_',
       className: 'x-lumno-search-input-mode__badge',
@@ -368,7 +371,7 @@ function createSearchBox(deps: SearchBoxDeps) {
       'border-bottom': 'none',
       'color': 'var(--x-nt-text, #111827)',
       'caret-color': 'var(--x-nt-link, #2563EB)',
-      'padding': '8px 100px 8px 44px',
+      'padding': '8px var(--x-lumno-search-input-padding-right, 100px) 8px 44px',
       'min-height': '44px',
       'height': '44px',
       'line-height': '24px'
@@ -594,6 +597,14 @@ function createSearchBox(deps: SearchBoxDeps) {
     }
   });
   searchBox.mountInput(inputParts);
+  // New Tab results float under the whole search layer. Follow its height as
+  // a Quick answer opens, closes, or wraps after the user resizes it.
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(() => {
+      if (suggestionsContainer.dataset.visible === 'true') updateSuggestionsFloatingLayout();
+    });
+    observer.observe(searchLayer);
+  }
 
   const handleBackgroundPointerFocus = NEWTAB_BACKGROUND_SEARCH_FOCUS.createBackgroundFocusHandler({
     getBackgroundTargets: () => [document.body, root, searchLayer],

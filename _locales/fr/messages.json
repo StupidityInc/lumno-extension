@@ -411,7 +411,7 @@
     "message": "Effacer les règles d’exclusion"
   },
   "settings_search_autocomplete_provider": {
-    "message": "Fournisseur de saisie semi-automatique"
+    "message": "Suggestions de recherche générale"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "Les fournisseurs web reçoivent les requêtes partielles pendant la saisie. Ce réglage concerne les suggestions de recherche générale."
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "Ajoutez les sites Web à masquer dans les résultats de recherche et la page Nouvel onglet."
+  },
+  "settings_search_switch_suggestions": {
+    "message": "Suggestions de changement d’onglet"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "Activer la source de recherche"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "Choisissez les autorisations que Lumno peut utiliser. Le navigateur peut demander une confirmation à l’activation."
+  },
+  "settings_tab_fork": {
+    "message": "Fonctions du fork"
+  },
+  "settings_fork_badge": {
+    "message": "Fork"
+  },
+  "settings_fork_enabled": {
+    "message": "Activer les fonctions du fork"
+  },
+  "settings_privacy_browser_access": {
+    "message": "Autorisations du navigateur"
+  },
+  "settings_quick_answers_title": {
+    "message": "Réponses rapides"
+  },
+  "settings_quick_answers_help": {
+    "message": "Affiche les réponses pendant la saisie dans Lumno. Le traitement se fait sur cet appareil."
+  },
+  "settings_quick_answers_calculator": {
+    "message": "Calculatrice"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "Essayez (6 * 9) + 1."
+  },
+  "settings_quick_answers_units": {
+    "message": "Conversion d’unités"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "Convertissez longueurs, températures, masses, volumes, vitesses et durées. Essayez 5 km ou 72 F to C."
+  },
+  "settings_quick_answers_element": {
+    "message": "Recherche d’éléments"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "Expérimental. Saisissez element Fe, element oxygen ou element 26 pour voir les symboles et numéros atomiques."
+  },
+  "settings_quick_answers_size": {
+    "message": "Taille de l’aperçu"
+  },
+  "settings_quick_answers_color": {
+    "message": "Aperçu des couleurs"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "Essayez #34D399, rgb(52, 211, 153) ou hsl(158 64% 52%). Ouvrez l’échantillon pour comparer les formats."
+  },
+  "settings_quick_answers_size_small": {
+    "message": "Petite"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "Ouvrir les détails automatiquement"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "Affiche les formats de couleur, les conversions et les données des éléments au-dessus des résultats pendant la saisie."
+  },
+  "settings_quick_answers_color_format": {
+    "message": "Format de couleur à côté de la saisie"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "Format de saisie"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "Grande"
+  },
+  "search_quick_answer_details": {
+    "message": "Détails de la réponse rapide"
+  },
+  "search_quick_answer_element": {
+    "message": "Élément"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "Numéro atomique"
+  },
+  "settings_fork_help": {
+    "message": "Désactivez cette option pour suspendre la saisie semi-automatique et les réponses rapides et verrouiller les réglages marqués. Les autorisations restent accessibles et les sources, la visibilité des résultats et la liste de blocage restent en vigueur."
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "Choisissez l’historique local des recherches ou un fournisseur web. Les fournisseurs web reçoivent des requêtes partielles pendant la saisie."
+  },
+  "settings_fork_site_detail": {
+    "message": "Les sources personnalisées peuvent proposer des requêtes via une adresse HTTPS lorsque vous effectuez une recherche dans leur périmètre."
+  },
+  "settings_fork_switch_detail": {
+    "message": "Choisissez si les résultats proposent de basculer vers les onglets déjà ouverts."
+  },
+  "settings_fork_sources_detail": {
+    "message": "Choisissez les moteurs et sites disponibles comme périmètres de recherche. Les sources intégrées sont initialement désactivées."
+  },
+  "settings_fork_permissions_detail": {
+    "message": "Découvrez l’effet de chaque autorisation. Vous pouvez accorder ou retirer un accès même quand les fonctions du fork sont suspendues."
+  },
+  "settings_fork_privacy_detail": {
+    "message": "Retrouvez les réglages des icônes enrichies, des aperçus, des actions de sélection et du suivi de la progression."
+  },
+  "settings_permission_history_impact": {
+    "message": "Le retrait supprime les résultats d’historique et les cartes de sites récents, et réduit les informations de visite disponibles pour le suivi de la progression."
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "Le retrait masque les résultats des marque-pages et leur grille dans le nouvel onglet, ainsi que les actions sur les dossiers."
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "Le retrait enlève la liste des sites fréquents du navigateur des résultats et des cartes. Les cartes peuvent continuer à utiliser l’historique disponible."
+  },
+  "settings_permission_context_menus": {
+    "message": "Menu contextuel"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "Le retrait désactive l’ajout de raccourcis depuis le menu contextuel. Le bouton Lumno de la barre d’outils permet toujours d’en ajouter."
+  },
+  "settings_permission_web_request": {
+    "message": "Redirections dans les aperçus"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "Le retrait empêche le navigateur de signaler à Lumno les redirections dans le cadre d’aperçu. Certains aperçus redirigés vers un autre site peuvent échouer."
+  },
+  "settings_permission_result_types": {
+    "message": "Les types grisés nécessitent un accès dans Confidentialité → Autorisations du navigateur."
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "Accordez l’accès aux marque-pages dans Confidentialité → Autorisations du navigateur pour utiliser leurs réglages."
+  },
+  "settings_permission_recent_history_required": {
+    "message": "Les cartes de sites récents nécessitent l’accès à l’historique dans Confidentialité → Autorisations du navigateur."
+  },
+  "settings_privacy_title": {
+    "message": "Confidentialité"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "Requêtes de saisie semi-automatique des sites"
+  },
+  "blacklist_import_domains": {
+    "message": "Importer des domaines"
+  },
+  "blacklist_import_domains_help": {
+    "message": "Collez un domaine par ligne. Chaque règle masque le domaine et ses sous-domaines dans les résultats de Lumno."
+  },
+  "blacklist_import_invalid_line": {
+    "message": "La ligne {line} doit contenir un nom de domaine."
+  },
+  "blacklist_import_too_large": {
+    "message": "Ces domaines dépassent la limite de stockage de la liste de blocage globale."
   },
   "blacklist_group_custom": {
     "message": "Bloquer partout"

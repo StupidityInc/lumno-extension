@@ -4,6 +4,7 @@ export * from './appearance';
 export * from './bookmarks';
 export * from './define';
 export * from './features';
+export * from './fork';
 export * from './locale';
 export * from './newtab-page';
 export * from './newtab-quote';

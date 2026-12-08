@@ -201,6 +201,24 @@ function normalizeItems(items: unknown, fallbackMode?: MatchMode | null): Blackl
   return normalized;
 }
 
+// Plain domains, one per line. Reject a malformed list before saving any of it.
+function parseDomainBlocklist(value: string): { rules: BlacklistRule[] } | { invalidLine: number } {
+  const lines = value.split(/\r?\n/);
+  const rules: BlacklistRule[] = [];
+  for (const [index, line] of lines.entries()) {
+    const domain = line.trim();
+    if (!domain || domain.startsWith('#')) continue;
+    const pattern = /^[\p{L}\p{M}\p{N}.-]+$/u.test(domain) ? normalizeDomainPattern(domain) : '';
+    const hostname = pattern.replace(/\.$/, '');
+    if (!/^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/i.test(hostname) ||
+        !/[a-z]/i.test(hostname) || hostname.length > 253) {
+      return { invalidLine: index + 1 };
+    }
+    rules.push({ pattern: hostname, matchModes: ['suffix'] });
+  }
+  return { rules: normalizeItems(rules) };
+}
+
 function matchesExact(pattern: string, target: string): boolean {
   return target === pattern || getEquivalentPatterns(pattern).includes(target);
 }
@@ -211,21 +229,22 @@ function matchesPrefix(pattern: string, target: string): boolean {
 
 // The target's host is the site or one of its subdomains.
 function matchesSite(pattern: string, target: string): boolean {
-  const sitePattern = normalizeDomainPattern(pattern);
+  const sitePattern = normalizeDomainPattern(pattern).replace(/\.$/, '');
   if (!sitePattern) {
     return false;
   }
   const targetParts = splitHostPathQuery(target);
-  const targetHost = targetParts ? String(targetParts.host || '').toLowerCase() : '';
+  const targetHost = (targetParts?.host || '').replace(/:\d+$/, '').replace(/\.$/, '');
   return targetHost === sitePattern || targetHost.endsWith(`.${sitePattern}`);
 }
 
 function isRuleMatch(rule: BlacklistRule | null | undefined, url: unknown): boolean {
-  if (!rule || !rule.pattern) {
-    return false;
-  }
   const target = normalizeUrlForMatching(url);
-  if (!target) {
+  return Boolean(target) && matchesNormalizedRule(rule, target);
+}
+
+function matchesNormalizedRule(rule: BlacklistRule | null | undefined, target: string): boolean {
+  if (!rule || !rule.pattern) {
     return false;
   }
   const modes = normalizeMatchModes(rule.matchModes, null);
@@ -236,8 +255,9 @@ function isRuleMatch(rule: BlacklistRule | null | undefined, url: unknown): bool
 
 // Takes rules normalizeItems produced.
 function isUrlBlocked(url: unknown, items: readonly BlacklistRule[] | null | undefined): boolean {
-  const rules = items || [];
-  return rules.some((rule) => isRuleMatch(rule, url));
+  if (!items?.length) return false;
+  const target = normalizeUrlForMatching(url);
+  return Boolean(target) && items.some((rule) => matchesNormalizedRule(rule, target));
 }
 
 function getPatternInputValue(rule: { pattern?: unknown } | null | undefined): string {
@@ -252,6 +272,7 @@ export {
   normalizeMatchModes,
   normalizePattern,
   normalizeItems,
+  parseDomainBlocklist,
   normalizeUrlForMatching,
   buildRuleKey,
   isRuleMatch,

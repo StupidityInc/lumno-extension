@@ -11,8 +11,9 @@ export interface OverlayMount {
   // The panel's one React root, which draws its input and results too.
   portals: PortalHost;
   panel: HTMLElement;
-  // Where the search input mounts, and the results list below it.
+  // Where the search input mounts, followed by the details and results.
   inputContainer: HTMLDivElement;
+  quickAnswerDetails: HTMLDivElement;
   suggestionsContainer: HTMLDivElement;
   root: ShadowRoot;
 }
@@ -99,6 +100,7 @@ export interface OverlayPanelModel {
 interface OverlayPanelParts {
   panel: HTMLDivElement;
   inputContainer: HTMLDivElement;
+  quickAnswerDetails: HTMLDivElement;
   suggestionsContainer: HTMLDivElement;
 }
 
@@ -116,6 +118,7 @@ function OverlayPanel({
   store: Store<OverlayPanelModel>;
 }) {
   const inputContainerRef = useRef<HTMLDivElement>(null);
+  const quickAnswerDetailsRef = useRef<HTMLDivElement>(null);
   const suggestionsContainerRef = useRef<HTMLDivElement>(null);
   const model = useStore(store);
   // Runs once: the static look goes on beside the theme's properties.
@@ -128,9 +131,10 @@ function OverlayPanel({
     });
     // Children attach their refs before their parent does.
     const inputContainer = inputContainerRef.current;
+    const quickAnswerDetails = quickAnswerDetailsRef.current;
     const suggestionsContainer = suggestionsContainerRef.current;
-    if (inputContainer && suggestionsContainer) {
-      onMount({ panel, inputContainer, suggestionsContainer });
+    if (inputContainer && quickAnswerDetails && suggestionsContainer) {
+      onMount({ panel, inputContainer, quickAnswerDetails, suggestionsContainer });
     }
   }, [declarations, onMount]);
   return (
@@ -144,6 +148,7 @@ function OverlayPanel({
     >
       {/* The search input mounts its own React root here. */}
       <div data-lumno-overlay-input="" ref={inputContainerRef} />
+      <div className="x-lumno-quick-answer__slot" ref={quickAnswerDetailsRef} />
       <div
         className="x-ov-suggestions-container"
         id={suggestionsContainerId}
@@ -218,6 +223,7 @@ export function createOverlayMount(
     portals,
     panel: mountedPanel,
     inputContainer: parts.inputContainer,
+    quickAnswerDetails: parts.quickAnswerDetails,
     suggestionsContainer: parts.suggestionsContainer,
     root: shadowRoot
   };

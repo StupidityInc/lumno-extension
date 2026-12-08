@@ -130,6 +130,9 @@ describe('settings registry', () => {
       '_x_extension_newtab_presentation_mode_2026_unique_',
       '_x_extension_bookmark_topbar_layout_2026_unique_',
       '_x_extension_search_autocomplete_provider_2026_unique_',
+      '_x_extension_search_switch_suggestions_2026_unique_',
+      '_x_extension_site_search_autocomplete_enabled_2026_unique_',
+      '_x_extension_site_search_availability_2026_unique_',
       '_x_extension_overlay_open_tabs_order_2026_unique_'
     ]);
   });

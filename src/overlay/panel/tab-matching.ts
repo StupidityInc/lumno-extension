@@ -1,6 +1,7 @@
 import * as SearchNavigationMatching from '../../domain/search/utils/navigation-matching';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 import type { SuggestionLike } from '../../domain/search/types';
+import { searchSwitchSuggestionsEnabled } from '../../domain/settings/search';
 import { overlayOpenTabsOrder, overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { OverlaySettings } from '../overlay-settings';
 
@@ -124,7 +125,7 @@ function createTabMatching(deps: TabMatchingDeps) {
 
   // The open tab that already shows a suggestion's page, if any.
   function getMatchedOpenTabIdForSuggestion(suggestion: { url?: string } | null): number | null {
-    if (!suggestion || !suggestion.url || !Array.isArray(overlayTabs.tabs) || overlayTabs.tabs.length === 0) {
+    if (settings.get(searchSwitchSuggestionsEnabled) === false || !suggestion || !suggestion.url || !Array.isArray(overlayTabs.tabs) || overlayTabs.tabs.length === 0) {
       return null;
     }
     const target = normalizeTabMatchUrl(suggestion.url);
@@ -178,7 +179,7 @@ function createTabMatching(deps: TabMatchingDeps) {
   // Enter on this row switches to the tab it is open in, wherever the row
   // ranks, as in the New Tab search box.
   function shouldSwitchMatchedTabSuggestion(suggestion: SuggestionLike | null, index: number): boolean {
-    if (!suggestion || typeof suggestion._xMatchedTabId !== 'number') {
+    if (settings.get(searchSwitchSuggestionsEnabled) === false || !suggestion || typeof suggestion._xMatchedTabId !== 'number') {
       return false;
     }
     if (prioritizeCurrentPageMatch &&

@@ -5,6 +5,7 @@ import { fetchPackaged } from '../../fakes/packaged-fetch';
 import { trustedKey } from '../../fakes/trusted-events';
 import { HOST_ID as QR_DIALOG_ID } from '../../../src/shared/ui/community-qr-dialog';
 import { language } from '../../../src/domain/settings';
+import { enabledBundledSiteSearchSettings } from '../../fakes/site-search-settings';
 import siteSearch from '../../../assets/data/site-search.json';
 
 // The overlay's Help Center search offers the WeChat group when nothing
@@ -37,8 +38,8 @@ async function waitFor(check: () => boolean, message: string): Promise<void> {
 
 async function openChineseOverlay() {
   const browser = createBrowserFake({
-    sync: { [language.key]: 'zh-CN' },
-    local: { [language.key]: 'zh-CN' },
+    sync: { ...enabledBundledSiteSearchSettings, [language.key]: 'zh-CN' },
+    local: { ...enabledBundledSiteSearchSettings, [language.key]: 'zh-CN' },
     tabs: TABS,
     respond: ({ action }) => {
       if (action === 'getTabsForOverlay') return { tabs: TABS, currentTabId: 1 };

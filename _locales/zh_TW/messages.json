@@ -411,7 +411,7 @@
     "message": "清空排除規則"
   },
   "settings_search_autocomplete_provider": {
-    "message": "自動完成提供者"
+    "message": "一般搜尋建議"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "使用網路提供者時，輸入中的查詢會傳送給該提供者。此設定只影響一般搜尋建議。"
@@ -1381,6 +1381,156 @@
   },
   "blacklist_section_desc": {
     "message": "加入要從搜尋結果和新分頁中隱藏的網址。"
+  },
+  "settings_search_switch_suggestions": {
+    "message": "切換至分頁的建議"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "啟用搜尋來源"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "選擇允許 Lumno 使用的權限。開啟權限時，瀏覽器可能會要求確認。"
+  },
+  "settings_tab_fork": {
+    "message": "分支功能"
+  },
+  "settings_fork_badge": {
+    "message": "分支"
+  },
+  "settings_fork_enabled": {
+    "message": "啟用分支功能"
+  },
+  "settings_privacy_browser_access": {
+    "message": "瀏覽器權限"
+  },
+  "settings_quick_answers_title": {
+    "message": "快速答案"
+  },
+  "settings_quick_answers_help": {
+    "message": "在 Lumno 中輸入時顯示答案。所有快速答案均在此裝置上處理。"
+  },
+  "settings_quick_answers_calculator": {
+    "message": "計算機"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "試試 (6 * 9) + 1。"
+  },
+  "settings_quick_answers_units": {
+    "message": "單位換算"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "換算長度、溫度、質量、體積、速度和時間。試試 5 km 或 72 F to C。"
+  },
+  "settings_quick_answers_element": {
+    "message": "元素查詢"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "實驗功能。輸入 element Fe、element oxygen 或 element 26 查看元素符號和原子序。"
+  },
+  "settings_quick_answers_size": {
+    "message": "預覽大小"
+  },
+  "settings_quick_answers_color": {
+    "message": "色彩預覽"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "試試 #34D399、rgb(52, 211, 153) 或 hsl(158 64% 52%)。展開色票可比較格式。"
+  },
+  "settings_quick_answers_size_small": {
+    "message": "小"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "自動展開詳細資訊"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "輸入時在搜尋結果上方顯示色彩格式、單位換算和元素詳細資訊。"
+  },
+  "settings_quick_answers_color_format": {
+    "message": "輸入框旁的色彩格式"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "跟隨輸入"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "大"
+  },
+  "search_quick_answer_details": {
+    "message": "快速答案詳細資料"
+  },
+  "search_quick_answer_element": {
+    "message": "元素"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "原子序"
+  },
+  "settings_fork_help": {
+    "message": "關閉後會暫停自動完成和快速答案，並鎖定標記的編輯控制項。仍可管理瀏覽器權限，已儲存的搜尋來源、結果顯示設定和封鎖規則仍然有效。"
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "可選擇裝置上的搜尋記錄或網路服務。網路服務會收到輸入中的部分查詢。"
+  },
+  "settings_fork_site_detail": {
+    "message": "在自訂搜尋來源內搜尋時，可透過 HTTPS 端點取得查詢建議。"
+  },
+  "settings_fork_switch_detail": {
+    "message": "選擇搜尋結果是否提供切換到已開啟分頁的選項。"
+  },
+  "settings_fork_sources_detail": {
+    "message": "選擇哪些引擎和網站會出現在搜尋範圍。內建搜尋來源預設停用。"
+  },
+  "settings_fork_permissions_detail": {
+    "message": "查看每項權限的用途。分支功能暫停時仍可授予或撤銷權限。"
+  },
+  "settings_fork_privacy_detail": {
+    "message": "集中管理增強圖示、連結預覽、選取操作和進度追蹤。"
+  },
+  "settings_permission_history_impact": {
+    "message": "撤銷後會移除瀏覽記錄結果和最近瀏覽卡片，並限制進度追蹤使用的瀏覽資料。"
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "撤銷後會隱藏書籤搜尋結果和新分頁書籤清單，包括資料夾操作。"
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "撤銷後，搜尋結果和新分頁卡片將不再使用瀏覽器的常用網站清單。若允許存取瀏覽記錄，卡片仍可使用它。"
+  },
+  "settings_permission_context_menus": {
+    "message": "右鍵選單"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "撤銷後無法從網頁右鍵選單新增 Lumno 捷徑。仍可透過工具列的 Lumno 按鈕新增。"
+  },
+  "settings_permission_web_request": {
+    "message": "連結預覽重新導向"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "撤銷後，瀏覽器不再向 Lumno 回報預覽框架中的重新導向。部分跳轉到其他網站的預覽可能無法載入。"
+  },
+  "settings_permission_result_types": {
+    "message": "灰色的結果類型需要在「隱私 → 瀏覽器權限」授權。"
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "請在「隱私 → 瀏覽器權限」中授予書籤存取權，以使用書籤設定。"
+  },
+  "settings_permission_recent_history_required": {
+    "message": "最近瀏覽卡片需要「隱私 → 瀏覽器權限」中的瀏覽記錄存取權。"
+  },
+  "settings_privacy_title": {
+    "message": "隱私"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "站內自動完成請求"
+  },
+  "blacklist_import_domains": {
+    "message": "匯入網域"
+  },
+  "blacklist_import_domains_help": {
+    "message": "每行貼上一個網域。每條規則都會從 Lumno 結果中隱藏該網域及其子網域。"
+  },
+  "blacklist_import_invalid_line": {
+    "message": "第 {line} 行需要填寫網域名稱。"
+  },
+  "blacklist_import_too_large": {
+    "message": "這些網域超出全域封鎖清單的儲存上限。"
   },
   "blacklist_group_custom": {
     "message": "全域停用"

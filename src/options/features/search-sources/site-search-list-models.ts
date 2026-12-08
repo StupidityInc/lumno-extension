@@ -3,7 +3,6 @@
 // are on, each in the order the reader gave it.
 import type { SiteSearchProvider } from '../../../domain/search/types';
 import * as SearchSiteSearchProviders from '../../../domain/search/utils/site-search-providers';
-import { getActiveBuiltinSiteSearchProviders } from '../../options-site-search';
 import type { GetMessage } from '../../options-types';
 import type { ReorderCopyModel } from '../../react/reorder-buttons';
 import type { SiteSearchListCopyModel, SiteSearchListRenderModel, SiteSearchProviderItemModel } from '../../react/site-search-list';
@@ -33,6 +32,7 @@ function getSiteSearchListCopy(t: GetMessage): SiteSearchListCopyModel {
     confirmLabel: t('confirm_ok', '确认'),
     confirmMessage: t('confirm_remove_item', '确认移除该项？'),
     confirmMessageKey: 'confirm_remove_item',
+    enableLabel: t('shortcuts_provider_enabled', 'Enable search source'),
     editLabel: t('shortcuts_edit', '编辑'),
     keyLabel: t('shortcuts_label_key', '触发词'),
     keyPlaceholder: t(
@@ -80,7 +80,9 @@ function getBadges(t: GetMessage, item: ListedSiteSearchProvider, isCustom: bool
 function getSiteSearchProviderItemModel(
   t: GetMessage,
   item: ListedSiteSearchProvider,
-  builtinTemplateSet: ReadonlySet<string>
+  builtinTemplateSet: ReadonlySet<string>,
+  availability: Readonly<Record<string, boolean>>,
+  disabledKeys: ReadonlySet<string>
 ): SiteSearchProviderItemModel {
   const normalizedTemplate = SearchSiteSearchProviders.normalizeSiteSearchTemplate(String(item.template || '').trim());
   const isCustom = item._xIsCustom === true;
@@ -100,6 +102,9 @@ function getSiteSearchProviderItemModel(
     iconUrl: getProviderIconUrl(item),
     id: `${isCustom ? 'custom' : 'builtin'}:${String(item.key || '')}`,
     isBuiltin: !isCustom,
+    enabled: (isCustom || !disabledKeys.has(item.key.toLowerCase())) &&
+      SearchSiteSearchProviders.isSiteSearchEnabled(item, availability, !isCustom),
+    canEnable: !item.disabled,
     key: String(item.key || ''),
     meta: `${item.key || ''} · ${item.template || ''}`,
     name: getProviderName(t, item),
@@ -121,17 +126,18 @@ function asListed(items: readonly SiteSearchProvider[], isCustom: boolean): List
   return items.map((item) => ({ ...item, _xIsCustom: isCustom }));
 }
 
-function getSiteSearchListModels(t: GetMessage, state: SiteSearchProvidersState, sortList: SortList): SiteSearchListModels {
-  const { defaults, custom, disabledKeys } = state;
+function getSiteSearchListModels(t: GetMessage, state: SiteSearchProvidersState, sortList: SortList, forkFeaturesPaused = false): SiteSearchListModels {
+  const { defaults, custom, disabledKeys, availability = {} } = state;
   const { isAiSiteSearchProvider, isSearchEngineSiteSearchProvider, normalizeSiteSearchTemplate } = SearchSiteSearchProviders;
-  const customKeys = new Set(custom.map((item) => String(item.key || '').toLowerCase()));
+  const customKeys = new Set(custom.flatMap((item) => [item.key.toLowerCase(), item.builtinKey || '']));
   const shownDefaults = defaults.filter((item) => {
     const key = String(item.key || '').toLowerCase();
-    return Boolean(key) && !customKeys.has(key) && !disabledKeys.has(key);
+    return Boolean(key) && !customKeys.has(key);
   });
   // Custom providers that repeat an active built-in's template say so.
   const builtinTemplates = new Set(
-    getActiveBuiltinSiteSearchProviders(defaults, custom, disabledKeys)
+    shownDefaults.filter((item) => !disabledKeys.has(item.key.toLowerCase()) &&
+      SearchSiteSearchProviders.isSiteSearchEnabled(item, availability, true))
       .map((item) => normalizeSiteSearchTemplate(String(item.template || '').trim()))
       .filter(Boolean)
   );
@@ -143,7 +149,8 @@ function getSiteSearchListModels(t: GetMessage, state: SiteSearchProvidersState,
     keys[listId] = ordered.map((item) => String(item.key || '').toLowerCase());
     return {
       copy,
-      items: ordered.map((item) => getSiteSearchProviderItemModel(t, item, builtinTemplates)),
+      forkFeaturesPaused,
+      items: ordered.map((item) => getSiteSearchProviderItemModel(t, item, builtinTemplates, availability, disabledKeys)),
       placeholder,
       reorder
     };

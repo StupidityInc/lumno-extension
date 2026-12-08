@@ -16,6 +16,7 @@
 // screenshot.
 import type { HandlersFor, MessageSender } from '../message-router';
 import type { LinkPreviewOrigin } from '../../domain/messages';
+import { followBrowserPermissions } from '../../platform/browser-data-access';
 import { callback, getDnr, readRules, sendToSurface } from './chrome-calls';
 import { WORKER_RULE_ID } from './constants';
 import { isRecord } from './frame-rules';
@@ -114,6 +115,9 @@ function attach(preview: LinkPreview): void {
   }
   preview.sessions.restored = preview.sessions.restore().catch(() => {})
     .then(() => preview.redirects.update(preview.sessions.size > 0));
+  followBrowserPermissions(['webRequest'], (_changed, granted) => {
+    preview.redirects.setPermission(granted, preview.sessions.size > 0);
+  }, preview.ports.chromeApi?.permissions);
   preview.rules.waitFor(preview.sessions.restored);
   void reconcileRules(preview);
 }

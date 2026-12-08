@@ -11,7 +11,7 @@ import { siteSearchIconCache } from '../../../src/domain/settings/search';
 // bundled providers, the worker's cached icons for the user's own, and a
 // live update when the worker caches a new one.
 
-const CUSTOM = { key: 'cdocs', name: 'Docs', template: 'https://docs.example.test/search?q={query}' };
+const CUSTOM = { _xIsCustom: true, key: 'cdocs', name: 'Docs', template: 'https://docs.example.test/search?q={query}' };
 const CACHED_ICON = 'data:image/png;base64,Y2FjaGVk';
 const FRESH_ICON = 'data:image/png;base64,ZnJlc2g=';
 

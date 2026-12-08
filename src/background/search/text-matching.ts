@@ -1,6 +1,7 @@
 // Matching titles to a query: the title matcher with its pinyin readings,
 // the query context, and where a result's title shows the query.
 import * as SETTINGS from '../../domain/settings';
+import { hasBrowserPermission, SEARCH_SOURCE_PERMISSION } from '../../platform/browser-data-access';
 import { getShownSearchResultSourceTypes } from '../../domain/settings';
 import { loadWorkerLazyModule } from '../../platform/worker-lazy';
 import { readPinyinApi, readSearchTitleHanReadings, readSearchUsualHanReadings } from '../../domain/search/pinyin-api';
@@ -31,7 +32,11 @@ let titleTextMatcher: SearchTextMatcher | null = null;
 // Fuzzy pinyin (模糊音) is off unless the reader turns it on in Options.
 
 function loadSearchResultSourceTypes(): Promise<SearchSourceType[]> {
-  return workerSettings.ready.then(() => getShownSearchResultSourceTypes(workerSettings));
+  return workerSettings.ready.then(async () => {
+    const configured = getShownSearchResultSourceTypes(workerSettings);
+    const allowed = await Promise.all(configured.map((source) => hasBrowserPermission(SEARCH_SOURCE_PERMISSION[source])));
+    return configured.filter((_source, index) => allowed[index]);
+  });
 }
 
 function loadSearchFuzzyPinyinEnabled(): Promise<boolean> {

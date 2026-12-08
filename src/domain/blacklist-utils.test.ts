@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { isUrlBlocked, normalizeItems, normalizeMatchModes, normalizePattern } from './blacklist-utils';
+import { isUrlBlocked, normalizeItems, normalizeMatchModes, normalizePattern, parseDomainBlocklist } from './blacklist-utils';
+
+describe('pasted domain lists', () => {
+  it('deduplicates domains and applies them to subdomains and alternate ports', () => {
+    const result = parseDomainBlocklist('# sample\r\n Example.COM\r\nwww.example.com.\r\n');
+    if (!('rules' in result)) throw new Error('The domains should be accepted');
+    expect(result.rules).toEqual([{ pattern: 'example.com', matchModes: ['suffix'] }]);
+    expect(isUrlBlocked('https://shop.example.com:8443/', result.rules)).toBe(true);
+    expect(isUrlBlocked('https://notexample.com/', result.rules)).toBe(false);
+  });
+
+  it('rejects host-file syntax and URL paths without importing a partial list', () => {
+    expect(parseDomainBlocklist('example.com\n0.0.0.0 invalid.com')).toEqual({ invalidLine: 2 });
+    expect(parseDomainBlocklist('example.com\nexample.net/private')).toEqual({ invalidLine: 2 });
+  });
+});
 
 describe('blacklist rules', () => {
   it('falls back to prefix matching only when asked to', () => {

@@ -4,6 +4,7 @@ import type { GetMessage } from '../../options-types';
 
 function getSiteAutocompleteCopy(t: GetMessage) {
   return {
+    forkBadge: t('settings_fork_badge', 'Fork'),
     suggestionLabel: t('shortcuts_suggestion_template', 'Autocomplete URL (optional)'),
     suggestionHelp: t('shortcuts_suggestion_template_help', 'This site receives partial queries in its search mode. Use an HTTPS URL on the same origin with {query} as a query parameter value.')
   };

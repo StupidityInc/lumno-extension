@@ -197,6 +197,18 @@ function getSearchModeProviderId(provider: ProviderInput): string {
   return `provider:${provider && (provider.key || provider.name) ? (provider.key || provider.name) : ''}`;
 }
 
+function getSiteSearchAvailabilityKey(provider: SiteSearchProvider, isBuiltin: boolean): string {
+  if (isBuiltin || provider.builtinKey) {
+    return `builtin:${String(provider.builtinKey || provider.key).toLowerCase()}`;
+  }
+  return `custom:${provider.id || provider.key.toLowerCase()}`;
+}
+
+function isSiteSearchEnabled(provider: SiteSearchProvider, availability: Readonly<Record<string, boolean>>, isBuiltin: boolean): boolean {
+  const key = getSiteSearchAvailabilityKey(provider, isBuiltin);
+  return !provider.disabled && (availability[key] ?? !key.startsWith('builtin:'));
+}
+
 function isAiSiteSearchProvider(provider: ProviderInput): boolean {
   if (!provider) {
     return false;
@@ -531,6 +543,7 @@ export {
   findSiteSearchProvider,
   getDefaultSiteSearchProviders,
   getSearchEngineSiteSearchProvider,
+  getSiteSearchAvailabilityKey,
   getSiteSearchProviderDisplayNameMessage,
   getSiteSearchProviderHost,
   getUrlHost,
@@ -542,6 +555,7 @@ export {
   isInteractiveSiteSearchSubmitStrategy,
   isRetiredSearchEngineState,
   isSearchEngineSiteSearchProvider,
+  isSiteSearchEnabled,
   mergeCustomProviders,
   normalizeSiteSearchProvider,
   normalizeSiteSearchTemplate,

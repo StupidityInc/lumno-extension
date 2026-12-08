@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { WorkerFakeOptions, WorkerTab } from '../../tests/fakes/worker';
 import { browserTab, EXTENSION_ORIGIN, installWorkerFake, jsonResponse, settleWorker } from '../../tests/fakes/worker';
 import { createTabPages } from '../../tests/fakes/worker-pages';
+import { siteSearchAvailability } from '../domain/settings/search';
 
 // The search shortcut on web pages, against pages that keep what was
 // injected into them until they navigate: opening, reusing the overlay
@@ -151,6 +152,7 @@ describe('opening the overlay on a web page', () => {
       releaseProviders = resolve;
     });
     const session = await boot({ url: PAGE_URL, status: 'complete' }, {
+      sync: { [siteSearchAvailability.key]: { 'builtin:yt': true } },
       fetch: async (url) => {
         if (!url.endsWith('/assets/data/site-search.json')) throw new Error('offline');
         await providersHeld;

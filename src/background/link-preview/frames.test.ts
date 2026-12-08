@@ -103,6 +103,23 @@ describe('the preview frame', () => {
     expect(redirects.listeners).toHaveLength(0);
   });
 
+  it('stops watching preview redirects on revoke and resumes on grant', async () => {
+    const preview = createPreviewHarness({ respond: surfaceResponder() });
+    const { webRequest, permissions } = preview.fake.chrome;
+    preview.service.attach();
+    await preview.flush();
+    expect(await preview.service.open(tab(9), 'https://example.com/a', null)).toEqual({ ok: true });
+    expect(webRequest.onBeforeRedirect.listeners).toHaveLength(1);
+
+    permissions.onRemoved.fire({ permissions: ['webRequest'] });
+    expect(webRequest.onBeforeRedirect.listeners).toHaveLength(0);
+    await preview.service.open(tab(10), 'https://example.com/b', null);
+    expect(webRequest.onBeforeRedirect.listeners).toHaveLength(0);
+
+    permissions.onAdded.fire({ permissions: ['webRequest'] });
+    expect(webRequest.onBeforeRedirect.listeners).toHaveLength(1);
+  });
+
   it('is still known to a worker woken while its preview is on screen', async () => {
     const preview = createPreviewHarness({ respond: surfaceResponder({ lumnoLinkPreviewPing: null }) });
     // Each worker reads the saved sessions afresh.

@@ -37,6 +37,9 @@ function stubChrome() {
       lastError: null,
       sendMessage
     },
+    history: {},
+    bookmarks: {},
+    topSites: {},
     i18n: { getMessage: () => '', getUILanguage: () => 'en' }
   });
   vi.stubGlobal('matchMedia', (query: string) => ({

@@ -4,6 +4,7 @@
 import * as LumnoSettings from '../domain/settings';
 import { getSiteDisplayName } from '../domain/site-display-name';
 import { isRecord } from '../platform/storage-call';
+import { followBrowserPermissions } from '../platform/browser-data-access';
 import { createShortcutListStorage } from '../platform/shortcut-list-storage';
 import type { ShortcutListStorage } from '../platform/shortcut-list-storage';
 import type { SettingsStore } from '../platform/settings-store';
@@ -99,9 +100,10 @@ function translate(
 // Context menu items outlive the worker, so this updates the item and
 // creates it only when it is missing.
 async function syncMenu(ctx: PageShortcutMenuContext): Promise<void> {
+  if (!ctx.chromeApi.contextMenus) return;
+  const messages = await getMessages(ctx).catch((): Record<string, LocaleMessage> => ({}));
   const menus = ctx.chromeApi.contextMenus;
   if (!menus) return;
-  const messages = await getMessages(ctx).catch((): Record<string, LocaleMessage> => ({}));
   const properties: { title: string; contexts: ['page']; documentUrlPatterns: string[] } = {
     title: translate(ctx, messages, 'context_menu_add_page_shortcut', MENU_TITLE_FALLBACK),
     contexts: ['page'],
@@ -262,14 +264,26 @@ function addTabPage(ctx: PageShortcutMenuContext, tab: chrome.tabs.Tab | null): 
 }
 
 function start(ctx: PageShortcutMenuContext): void {
-  if (!ctx.chromeApi.contextMenus) return;
-  ctx.chromeApi.contextMenus.onClicked.addListener((info, tab) => {
-    handleClick(ctx, info, tab);
-  });
+  let clickEvent: typeof chrome.contextMenus.onClicked | undefined;
+  const listener = (info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) => { void handleClick(ctx, info, tab); };
+  const bind = () => {
+    if (clickEvent || !ctx.chromeApi.contextMenus) return;
+    clickEvent = ctx.chromeApi.contextMenus.onClicked;
+    clickEvent.addListener(listener);
+    void syncMenu(ctx).catch(() => {});
+  };
+  followBrowserPermissions(['contextMenus'], (_changed, granted) => {
+    if (granted) {
+      bind();
+    } else {
+      try { clickEvent?.removeListener(listener); } catch (_error) { /* The API has been revoked. */ }
+      clickEvent = undefined;
+    }
+  }, ctx.chromeApi.permissions);
   ctx.settingsStore.subscribe(language, () => {
-    syncMenu(ctx).catch(() => {});
+    if (clickEvent) void syncMenu(ctx).catch(() => {});
   });
-  syncMenu(ctx).catch(() => {});
+  bind();
 }
 
 function createController(options: PageShortcutMenuOptions): PageShortcutMenu {

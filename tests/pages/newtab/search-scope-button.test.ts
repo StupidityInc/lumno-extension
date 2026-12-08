@@ -1,3 +1,4 @@
+import { enabledBundledSiteSearchSettings } from '../../fakes/site-search-settings';
 import { describe, expect, it } from 'vitest';
 import { createBrowserFake, type BrowserFake } from '../../fakes/browser';
 import { parseCss, parsePageCss, readStylesheet } from '../../fakes/css';
@@ -31,7 +32,7 @@ async function hover(element: Element, at: MouseEventInit): Promise<void> {
 
 describe('New Tab search scope button', () => {
   it('opens the scope panel on a click, keeping the query, then steps aside while a scope is active', async () => {
-    const search = await openSearchPage(createBrowserFake());
+    const search = await openSearchPage(createBrowserFake({ sync: enabledBundledSiteSearchSettings }));
     expect([icon().getAttribute('role'), icon().getAttribute('tabindex'), icon().getAttribute('aria-disabled')]).toEqual(['button', '0', 'false']);
     expect(icon().getAttribute('data-tooltip')).toBeTruthy();
 
@@ -50,7 +51,7 @@ describe('New Tab search scope button', () => {
   });
 
   it.each(['Enter', ' '])('opens the scope panel with %j on the focused icon without typing or searching', async (key) => {
-    const browser = createBrowserFake();
+    const browser = createBrowserFake({ sync: enabledBundledSiteSearchSettings });
     const search = await openSearchPage(browser);
     icon().focus();
 
@@ -62,7 +63,7 @@ describe('New Tab search scope button', () => {
   });
 
   it('hands one bubble from the search icon to the settings icon, in New Tab colours', async () => {
-    await openSearchPage(createBrowserFake());
+    await openSearchPage(createBrowserFake({ sync: enabledBundledSiteSearchSettings }));
     const settings = getElement(document, '.x-lumno-search-input__right-icon');
     const bubble = () => document.querySelector(TOOLTIP);
     expect(settings.getAttribute('data-tooltip')).toBeTruthy();

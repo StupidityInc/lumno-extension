@@ -3,7 +3,7 @@
 // the providers, the aggregate searches and the reader's order; their rows
 // edit through the actions, which tell the outcome in a toast or a form.
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { aggregateSearchAutoGroupEnabled, aggregateSearches as aggregateSearchesSetting } from '../../../domain/settings';
+import { aggregateSearchAutoGroupEnabled, aggregateSearches as aggregateSearchesSetting, forkFeaturesEnabled } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
@@ -74,6 +74,8 @@ function useSearchSourcesHandlers(keysRef: { current: Record<string, string[]> }
     const list = (listId: string): SiteSearchListOptions => ({
       onLocateDuplicate: (template) => locateBuiltinProvider(document, template),
       onMove: move(listId),
+      onToggle: (key, isBuiltin, enabled) => siteSearchProviders.setEnabled(key, isBuiltin, enabled)
+        .catch(() => showToast(getMessage('toast_error', '操作失败，请重试。'), true)),
       onRemove: siteSearch.removeProvider,
       onSave: siteSearch.saveProvider
     });
@@ -108,8 +110,9 @@ export function SearchSourcesTab() {
   const aggregates = useStore(aggregateSearches.store);
   const { order } = useStore(sourceOrder.store);
   const autoGroup = useSetting(settingsStore, aggregateSearchAutoGroupEnabled);
+  const forkEnabled = useSetting(settingsStore, forkFeaturesEnabled);
   useLegacyAutoGroup();
-  const siteLists = getSiteSearchListModels(t, providers, sourceOrder.sortList);
+  const siteLists = getSiteSearchListModels(t, providers, sourceOrder.sortList, !forkEnabled);
   const aggregateList = getAggregateListModel(t, aggregates.items, providers, sourceOrder.sortList, aggregateSearches.limits);
   // The keys each list shows right now, in order, for the move buttons.
   const keysRef = useRef<Record<string, string[]>>({});
@@ -126,7 +129,7 @@ export function SearchSourcesTab() {
         groups: order.groups.map((group) => ({ group, label: sourceOrder.getGroupLabel(group) })),
         lists: siteLists.lists,
         aggregateList: aggregateList.list,
-        form: getSiteSearchFormModel(t),
+        form: getSiteSearchFormModel(t, !forkEnabled),
         autoGroup
       })}
     />

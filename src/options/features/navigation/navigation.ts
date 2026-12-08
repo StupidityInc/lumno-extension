@@ -52,7 +52,7 @@ class OptionsNavigation {
   }
 
   // The reader's choice: a different tab starts at the top of the page.
-  select(value: string): void {
+  select(value: string, targetKey = ''): void {
     const tab = normalizeSettingsTabKey(value);
     const changed = tab !== this.store.getSnapshot().activeTab;
     this.show(tab);
@@ -61,6 +61,9 @@ class OptionsNavigation {
     }
     if (tab === 'shortcuts') {
       this.deps.onSearchSourcesOpened();
+    }
+    if (targetKey) {
+      scrollToTarget(this.deps.doc, this.deps.win, targetKey, { block: 'center', flash: true });
     }
   }
 

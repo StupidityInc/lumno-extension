@@ -10,6 +10,7 @@ import { afterEach, vi } from 'vitest';
 import { createBrowserFake, type BrowserFake } from '../../fakes/browser';
 import { REPO_ROOT } from '../../fakes/css';
 import { FakeAnimation } from '../../fakes/animation';
+import { enabledBundledSiteSearchSettings } from '../../fakes/site-search-settings';
 import { getElements } from '../../fakes/dom';
 import { dispatchTrusted, trustedKey } from '../../fakes/trusted-events';
 
@@ -68,6 +69,7 @@ interface ListenerEntry {
 }
 
 const DEFAULT_SETTINGS: Values = {
+  ...enabledBundledSiteSearchSettings,
   _x_extension_language_2024_unique_: 'en',
   _x_extension_motion_effects_enabled_2026_unique_: false,
   _x_extension_overlay_open_tabs_default_visible_2026_unique_: false

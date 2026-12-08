@@ -1,5 +1,7 @@
 // What the page does when a search setting changes while it is open; the
 // search modules read the settings themselves.
+import { followBrowserDataPermissions, hasBrowserDataApi, SEARCH_SOURCE_PERMISSION } from '../../platform/browser-data-access';
+import { forkFeaturesEnabled } from '../../domain/settings/fork';
 import type { SiteSearchProvider } from '../../domain/search/types';
 import { simpleModeEnabled } from '../../domain/settings/appearance';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
@@ -12,7 +14,8 @@ import {
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   getShownSearchResultSourceTypes,
   searchResultDisplayLimit,
-  searchResultPriority
+  searchResultPriority,
+  searchSwitchSuggestionsEnabled
 } from '../../domain/settings/search';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { Suggestion } from '../../shared/react/search/suggestion-list/types';
@@ -107,12 +110,19 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
     }
   });
   searchEngine.store.subscribe(refreshSuggestions);
-  settings.subscribe(searchAutocompleteProvider, () => {
+  followBrowserDataPermissions(() => {
+    const scope = searchMode.local;
+    if (scope && !hasBrowserDataApi(SEARCH_SOURCE_PERMISSION[scope.sourceType])) modeActions.clearLocalSearchScope();
+    searchBox.modeController?.refreshModeMenu();
+    refreshSuggestions();
+  });
+  settings.subscribe([forkFeaturesEnabled, searchAutocompleteProvider], () => {
     searchResults.setLastEngineResponse([]);
     refreshSuggestions();
   });
   settings.subscribe([
     searchResultPriority,
+    searchSwitchSuggestionsEnabled,
     ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
     overlayTabPriority,
     searchBlacklist,

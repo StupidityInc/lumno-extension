@@ -12,6 +12,7 @@ function state(overrides: Partial<SiteSearchProvidersState>): SiteSearchProvider
     defaults: [shenma, zhihu],
     custom: [],
     disabledKeys: new Set<string>(),
+    availability: { 'builtin:sm': true, 'builtin:zh': true },
     loaded: true,
     customIdsReady: true,
     ...overrides

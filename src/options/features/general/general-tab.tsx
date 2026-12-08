@@ -1,6 +1,7 @@
 // The General tab: its sections in order, with a divider between each two.
 import {
   autoPipEnabled,
+  faviconEnhancedFetchEnabled,
   linkPreviewEnabled,
   newtabOpenInNewTab,
   overlayTabPriority,
@@ -21,15 +22,21 @@ import {
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition
+  searchResultTabPosition,
+  searchSwitchSuggestionsEnabled,
+  searchAutocompleteProvider,
+  siteSearchAutocompleteEnabled
 } from '../../../domain/settings/search';
 import { SettingRows } from '../../react/setting-rows';
+import { QUICK_ANSWER_SETTINGS, quickAnswerAutoDetails, quickAnswerColorPreview, quickAnswerSize } from '../../../domain/settings/fork';
 import { GeneralFeaturesSection } from './features-section';
 import { GeneralGlobalSection } from './global-section';
 import { GeneralNewtabSection } from './newtab-section';
 import { GeneralOverlaySection } from './overlay-section';
+import { GeneralPrivacySection } from './privacy-section';
 import { GeneralSearchSection } from './search-section';
 import { GeneralShortcutsSection } from './shortcuts-section';
+import { QuickAnswersSection } from './quick-answers-section';
 
 // Every setting the tab shows, read with the page's other startup reads.
 export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
@@ -47,6 +54,14 @@ export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   searchResultDisplayLimit,
   searchFuzzyPinyinEnabled,
   searchResultSourceTypes,
+  searchSwitchSuggestionsEnabled,
+  searchAutocompleteProvider,
+  siteSearchAutocompleteEnabled,
+  ...QUICK_ANSWER_SETTINGS,
+  quickAnswerSize,
+  quickAnswerColorPreview,
+  quickAnswerAutoDetails,
+  faviconEnhancedFetchEnabled,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
   overlayOpenTabsOrder,
@@ -63,6 +78,8 @@ export function GeneralTab() {
         <GeneralGlobalSection key="global" />,
         <GeneralFeaturesSection key="features" />,
         <GeneralSearchSection key="search" />,
+        <QuickAnswersSection key="quick-answers" />,
+        <GeneralPrivacySection key="privacy" />,
         <GeneralOverlaySection key="overlay" />,
         <GeneralNewtabSection key="newtab" />,
         <GeneralShortcutsSection key="shortcuts" />

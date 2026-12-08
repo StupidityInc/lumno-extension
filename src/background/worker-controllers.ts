@@ -34,11 +34,9 @@ function startProgressTracking(): void {
   progressTracker.attach();
 }
 
-// The page context menu item that adds the page to the New Tab shortcuts;
-// null where the browser has no context menus.
-const pageShortcutMenuController = chrome.contextMenus
-  ? LumnoPageShortcutMenu.createController({ chrome, provider: providerStorageRuntime,
-    settingsStore: workerSettings, loadLocaleMessages }) : null;
+// Shared by the optional context menu and the toolbar popup.
+const pageShortcutMenuController = LumnoPageShortcutMenu.createController({ chrome, provider: providerStorageRuntime,
+  settingsStore: workerSettings, loadLocaleMessages });
 
 // The popup's pin among the New Tab's recent sites; episodes and chapters
 // start tracked while progress tracking (Labs) is on.

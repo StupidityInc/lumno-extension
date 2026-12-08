@@ -19,6 +19,7 @@ import type { SearchInputTooltip } from './search-input-parts/chrome';
 import { SecondaryAction } from './search-input-parts/secondary-action';
 import type { SecondaryActionConfig } from './search-input-parts/secondary-action';
 import { applyStyles, ensureStyles } from './search-input-parts/styles';
+import { QuickAnswerPreview, type QuickAnswerConfig } from './search-input-parts/quick-answer';
 import type { PortalHost } from './portal-host';
 
 type StyleOverrides = Record<string, string>;
@@ -66,6 +67,7 @@ export interface SearchInputConfig {
   onInput?(event: Event): void;
   onKeyDown?(event: KeyboardEvent): void;
   placeholder?: string;
+  quickAnswer?: QuickAnswerConfig;
   rightIconAlt?: string;
   rightIconId?: string;
   rightIconStyleOverrides?: StyleOverrides;
@@ -206,6 +208,7 @@ function SearchInput({ config, stores }: { config: SearchInputConfig; stores: In
         data-visible={isDividerVisible(config, chrome, value) ? 'true' : 'false'}
         id={config.dividerId || '_x_extension_input_divider_2024_unique_'}
       />
+      {config.quickAnswer && <QuickAnswerPreview config={config.quickAnswer} menu={stores.modeMenu} />}
       <TrailingActions chrome={chrome} config={config} inputRef={inputRef} value={value} />
     </>
   );

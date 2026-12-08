@@ -73,7 +73,7 @@ function createSearchPart(ctx: OverlayContext, deps: SearchPartDeps) {
     getUrlDisplay
   });
   const searchEngine = new DefaultSearchEngine(settings.store);
-  const siteSearchCatalog = new SiteSearchCatalog(settings.store, searchEngine, openOptions.siteSearchProviders);
+  const siteSearchCatalog = new SiteSearchCatalog(settings.store, openOptions.siteSearchProviders);
   const suggestionItems: SuggestionElement[] = [];
 
   const numberShortcutOptions: NumberShortcutOptions = {

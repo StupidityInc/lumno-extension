@@ -12,6 +12,7 @@ import { AccountTab } from '../features/account/account-tab';
 import { AppearanceTab } from '../features/appearance/appearance-tab';
 import { BlacklistTab } from '../features/blacklist/blacklist-tab';
 import { GeneralTab } from '../features/general/general-tab';
+import { ForkTab } from '../features/fork/fork-tab';
 import { LabsTab } from '../features/labs/labs-tab';
 import type { OptionsNavigation } from '../features/navigation/navigation';
 import { getTabItems, type SettingsTabKey } from '../features/navigation/tabs';
@@ -28,13 +29,14 @@ interface OptionsAppProps {
   host: HTMLElement;
 }
 
-const TABS: ReadonlyArray<[SettingsTabKey, () => ReactNode]> = [
+const TABS: ReadonlyArray<[SettingsTabKey, (navigation: OptionsNavigation) => ReactNode]> = [
   ['general', () => <GeneralTab />],
   ['account', () => <AccountTab />],
   ['appearance', () => <AppearanceTab />],
   ['shortcuts', () => <SearchSourcesTab />],
   ['blacklist', () => <BlacklistTab />],
-  ['labs', () => <LabsTab />]
+  ['labs', () => <LabsTab />],
+  ['fork', (navigation) => <ForkTab openSetting={(tab, target) => navigation.select(tab, target)} />]
 ];
 
 // The extension's version; it opens the release notes.
@@ -114,7 +116,7 @@ function OptionsLayout({ navigation, panelMotion, host }: Omit<OptionsAppProps, 
             id={key === 'account' ? '_x_extension_account_settings_content_2026_unique_' : undefined}
             key={key}
           >
-            {draw()}
+            {draw(navigation)}
           </div>
         ))}
       </div>

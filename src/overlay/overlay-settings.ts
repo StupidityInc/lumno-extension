@@ -5,6 +5,7 @@ import type { Setting } from '../domain/settings/define';
 import { motionEffectsEnabled, simpleModeEnabled, themeMode } from '../domain/settings/appearance';
 import { documentPipEnabled } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
+import { forkFeaturesEnabled, QUICK_ANSWER_SETTINGS, quickAnswerSize } from '../domain/settings/fork';
 import {
   overlayEnterAnimation,
   overlayFontFallback,
@@ -30,6 +31,8 @@ import {
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   searchResultPriority,
   searchSourceOrder,
+  searchSwitchSuggestionsEnabled,
+  siteSearchAvailability,
   siteSearchCustom,
   siteSearchDisabled,
   tabRankScoreDebug
@@ -67,9 +70,14 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   searchResultPriority,
   ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   searchSourceOrder,
+  searchSwitchSuggestionsEnabled,
+  siteSearchAvailability,
   siteSearchCustom,
   siteSearchDisabled,
-  tabRankScoreDebug
+  tabRankScoreDebug,
+  forkFeaturesEnabled,
+  ...QUICK_ANSWER_SETTINGS,
+  quickAnswerSize
 ]);
 
 interface OverlaySettings {

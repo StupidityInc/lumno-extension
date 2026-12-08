@@ -1,6 +1,6 @@
 // The site search providers: the bundled list merged with the custom and
 // disabled ones from settings, cached until either changes.
-import { siteSearchDisabled, siteSearchCustom } from '../../domain/settings';
+import { siteSearchAvailability, siteSearchDisabled, siteSearchCustom } from '../../domain/settings';
 import { workerSettings } from '../worker-context';
 import type { NormalizedSiteSearchProvider, SiteSearchProvider } from '../../domain/search/types';
 import { isRecord } from './types';
@@ -54,7 +54,7 @@ function invalidateSiteSearchProviderCache(): void {
   siteSearchPromise = null;
 }
 
-workerSettings.subscribe([siteSearchCustom, siteSearchDisabled], invalidateSiteSearchProviderCache);
+workerSettings.subscribe([siteSearchCustom, siteSearchDisabled, siteSearchAvailability], invalidateSiteSearchProviderCache);
 
 function loadSiteSearchProviders(): Promise<SiteSearchProvider[]> {
   if (siteSearchCache) {
@@ -92,11 +92,15 @@ function loadSiteSearchProviders(): Promise<SiteSearchProvider[]> {
           ).trim()
         };
       });
+      const replacementKeys = new Set(hydratedCustom.map((item) => item.builtinKey).filter(Boolean));
       const filteredBase = items.filter((item) => {
         const key = String(item && item.key ? item.key : '').toLowerCase();
-        return key && !disabledKeys.includes(key);
+        return key && !replacementKeys.has(key) && !disabledKeys.includes(key);
       });
-      const merged = mergeCustomProviders(filteredBase, hydratedCustom);
+      const availability = workerSettings.get(siteSearchAvailability);
+      const merged = mergeCustomProviders(filteredBase, hydratedCustom).filter((item) =>
+        SearchSiteSearchProviders.isSiteSearchEnabled(item, availability, item._xIsCustom !== true)
+      );
       if (loadGeneration === siteSearchLoadGeneration &&
           siteSearchPromise === loadTask) {
         siteSearchCache = merged;

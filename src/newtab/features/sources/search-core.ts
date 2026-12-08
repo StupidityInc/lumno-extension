@@ -112,7 +112,7 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     isModeActive: () => Boolean(searchMode.site),
     getUrlDisplay
   });
-  const siteSearchCatalog = new SiteSearchCatalog(settings, searchEngine);
+  const siteSearchCatalog = new SiteSearchCatalog(settings);
   siteSearchCatalog.follow();
 
   const {

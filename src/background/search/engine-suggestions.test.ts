@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bootSearchWorker as bootWorker, engineSuggestions, onAbort, requestSuggestions, suggestionQuery, wait } from '../../../tests/fakes/worker-search';
 import type { FetchHandler } from '../../../tests/fakes/worker';
-import { searchAutocompleteProvider, searchInputHistory, siteSearchCustom } from '../../domain/settings/search';
+import { forkFeaturesEnabled, quickAnswerCalculator, quickAnswerColor, quickAnswerElement, quickAnswerUnits } from '../../domain/settings/fork';
+import { searchAutocompleteProvider, searchInputHistory, siteSearchAutocompleteEnabled, siteSearchCustom } from '../../domain/settings/search';
 
 function bootSearchWorker(options: NonNullable<Parameters<typeof bootWorker>[0]> = {}) {
   return bootWorker({ ...options, sync: { [searchAutocompleteProvider.key]: 'engine', ...options.sync } });
@@ -95,6 +96,51 @@ describe('merging search engine suggestions into the local results', () => {
 });
 
 describe('remote suggestion requests', () => {
+  it('keeps quick-answer inputs local during prefetch and autocomplete', async () => {
+    const queries: string[] = [];
+    const worker = await bootSearchWorker({
+      configure(fake) {
+        void fake.chrome.storage.local.set({
+          [quickAnswerCalculator.key]: true, [quickAnswerColor.key]: true, [quickAnswerUnits.key]: true, [quickAnswerElement.key]: true
+        });
+      },
+      fetch(url) {
+        const query = suggestionQuery(url);
+        if (query === null) throw new Error('network disabled');
+        queries.push(query);
+        return engineSuggestions(query, [`${query} suggestion`]);
+      }
+    });
+    await requestSuggestions(worker, { action: 'getSearchSuggestions', context: 'newtab', query: '(6 *' });
+    await wait(150);
+    for (const query of ['(6 * 9) + 1', '#abcdef', 'rgb(10, 20, 30)', 'hsl(120 100% 50%)', 'hwb(120 0% 0%)', '5 km to mi', '72°F to C', 'element Fe', 'garden tools']) {
+      await requestSuggestions(worker, { action: 'getSearchEngineSuggestions', context: 'newtab', query });
+    }
+    expect(queries).toEqual(['garden tools']);
+  });
+
+  it('pauses both types of autocomplete and resumes the saved providers', async () => {
+    const fetch = vi.fn<FetchHandler>((url) => {
+      if (suggestionQuery(url) === 'weather') return engineSuggestions('weather', ['weather today']);
+      if (new URL(url).pathname === '/suggest') return Response.json(['weather records']);
+      throw new Error('network disabled');
+    });
+    const worker = await bootSearchWorker({
+      fetch,
+      configure(fake) { void fake.chrome.storage.local.set({ [forkFeaturesEnabled.key]: false }); },
+      sync: { [siteSearchCustom.key]: [{ key: 'docs', template: 'https://example.com/search?q={query}', suggestionTemplate: 'https://example.com/suggest?q={query}' }] }
+    });
+    const request = { action: 'getSearchEngineSuggestions', context: 'newtab', query: 'weather' };
+    const siteRequest = { ...request, siteKey: 'docs' };
+    expect(await requestSuggestions(worker, request)).toMatchObject({ hasRemoteSuggestions: false });
+    expect(await worker.fake.sendMessage(siteRequest)).toMatchObject({ completions: [] });
+    expect(fetch.mock.calls.filter(([url]) => new URL(url).searchParams.get('q') === 'weather')).toEqual([]);
+
+    worker.fake.storage.local.externalSet({ [forkFeaturesEnabled.key]: true });
+    expect(await requestSuggestions(worker, request)).toMatchObject({ hasRemoteSuggestions: true });
+    expect(await worker.fake.sendMessage(siteRequest)).toMatchObject({ completions: ['weather records'] });
+  });
+
   it('uses on-device history by default, including when the page triggers prefetch', async () => {
     const fetch = vi.fn<FetchHandler>(() => { throw new Error('network disabled'); });
     const worker = await bootWorker({
@@ -136,6 +182,8 @@ describe('remote suggestion requests', () => {
     const request = { action: 'getSearchEngineSuggestions', context: 'newtab', query: 'hello' };
     expect(await worker.fake.sendMessage({ ...request, siteKey: 'elsewhere' }, undefined, 1500)).toMatchObject({ completions: [] });
     expect(await worker.fake.sendMessage({ ...request, siteKey: 'docs' }, undefined, 1500)).toMatchObject({ completions: ['hello world'] });
+    worker.fake.storage.sync.externalSet({ [siteSearchAutocompleteEnabled.key]: false });
+    expect(await worker.fake.sendMessage({ ...request, siteKey: 'docs' }, undefined, 1500)).toMatchObject({ completions: [] });
     expect(fetch.mock.calls.filter(([url]) => new URL(url).pathname === '/suggest').map(([url]) => url))
       .toEqual(['https://example.com/suggest?q=hello']);
   });

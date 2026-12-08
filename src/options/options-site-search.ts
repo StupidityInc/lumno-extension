@@ -37,6 +37,7 @@ interface SiteSearchProviderSnapshot {
   defaults: SiteSearchProvider[];
   custom: SiteSearchProvider[];
   disabled: string[];
+  availability?: Readonly<Record<string, boolean>>;
 }
 
 interface PreparedSiteSearchProviders {
@@ -71,6 +72,7 @@ type SiteSearchEditResult =
 interface SiteSearchEditState {
   custom: SiteSearchProvider[];
   disabledKeys: Iterable<string>;
+  availability?: Readonly<Record<string, boolean>>;
   hasKeyConflict(key: string, allowedKey: string): boolean;
   createId(): string;
 }
@@ -317,7 +319,10 @@ function createSiteSearchModel() {
     const debugDuplicateKey = options && options.debugDuplicateKey;
     const { defaults, custom } = snapshot;
     let disabledKeys = new Set(snapshot.disabled);
-    const filteredCustom = filterRedundantCustomProviders(defaults, custom);
+    const duplicateDefaults = snapshot.availability
+      ? defaults.filter((item) => SearchSiteSearchProviders.isSiteSearchEnabled(item, snapshot.availability || {}, true))
+      : defaults;
+    const filteredCustom = filterRedundantCustomProviders(duplicateDefaults, custom);
     const withoutDebug = filteredCustom.filter(
       (item) => String(item.key || '').toLowerCase() !== debugDuplicateKey
     );
@@ -332,7 +337,7 @@ function createSiteSearchModel() {
       defaults,
       customWithStableIds,
       disabledKeys
-    );
+    ).filter((item) => !snapshot.availability || SearchSiteSearchProviders.isSiteSearchEnabled(item, snapshot.availability, true));
     const nextCustom = customWithStableIds.map((item) => {
       const shouldDisable = !getSiteSearchBuiltinKey(item) &&
         isDuplicateTemplate(item.template, activeBuiltins);
@@ -477,7 +482,7 @@ function createSiteSearchModel() {
       state.defaults,
       [nextItemDraft, ...custom],
       disabledKeys
-    );
+    ).filter((item) => !state.availability || SearchSiteSearchProviders.isSiteSearchEnabled(item, state.availability, true));
     const shouldDisable = !builtinKey && isDuplicateTemplate(template, activeBuiltins);
     const nextItem = SearchSiteSearchProviders.normalizeSiteSearchProvider({
       ...nextItemDraft,

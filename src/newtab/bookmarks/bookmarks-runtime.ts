@@ -1,4 +1,5 @@
 import * as LumnoNewtabBookmarksStore from './bookmarks-store';
+import { followBrowserDataPermissions } from '../../platform/browser-data-access';
 import type { BookmarkItem, BookmarkNode, BookmarkPathEntry } from './bookmarks-store';
 
 type BookmarkEventName =
@@ -105,7 +106,7 @@ function getDefaultChromeApi(): BookmarksChromeApi | null {
 function createBookmarksRuntime(options?: BookmarksRuntimeOptions) {
   const config = options || {};
   const chromeApi = config.chromeApi || getDefaultChromeApi();
-  const bookmarksApi = chromeApi && chromeApi.bookmarks ? chromeApi.bookmarks : null;
+  let bookmarksApi = chromeApi && chromeApi.bookmarks ? chromeApi.bookmarks : null;
   const store = config.store || LumnoNewtabBookmarksStore;
   const normalizeHost = typeof config.normalizeHost === 'function'
     ? config.normalizeHost
@@ -445,7 +446,7 @@ function createBookmarksRuntime(options?: BookmarksRuntimeOptions) {
       return;
     }
     BOOKMARK_EVENT_NAMES.forEach((eventName) => {
-      const eventTarget = bookmarksApi[eventName];
+      const eventTarget = bookmarksApi?.[eventName];
       if (!eventTarget || typeof eventTarget.addListener !== 'function') {
         return;
       }
@@ -481,7 +482,16 @@ function createBookmarksRuntime(options?: BookmarksRuntimeOptions) {
     };
   }
 
+  const stopFollowingPermissions = followBrowserDataPermissions((changed) => {
+    if (!changed.includes('bookmarks')) return;
+    unbindEvents();
+    bookmarksApi = chromeApi?.bookmarks || null;
+    if (listeners.size) bindEvents();
+    notifyChange('onImportEnded', []);
+  });
+
   function destroy() {
+    stopFollowingPermissions();
     listeners.clear();
     unbindEvents();
     invalidate();

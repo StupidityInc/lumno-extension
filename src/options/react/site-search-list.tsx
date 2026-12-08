@@ -4,6 +4,7 @@ import {
   useExclusiveAsyncAction
 } from '../../shared/react/use-exclusive-async-action';
 import { InlinePopconfirm } from './inline-popconfirm';
+import { SettingBadge, SettingSwitch } from './setting-rows';
 import { InfoButton } from './info-button';
 import { useSegmentedIndicator } from '../../shared/react/segmented-indicator';
 import { BusyLabel } from '../../shared/react/busy-label';
@@ -28,6 +29,8 @@ export interface SiteSearchProviderItemModel {
   iconUrl?: string;
   id: string;
   isBuiltin: boolean;
+  enabled?: boolean;
+  canEnable?: boolean;
   key: string;
   meta: string;
   name: string;
@@ -47,6 +50,7 @@ export interface SiteSearchListCopyModel
   confirmMessage: string;
   confirmMessageKey: string;
   editLabel: string;
+  enableLabel?: string;
   keyLabel: string;
   keyPlaceholder: string;
   nameLabel: string;
@@ -59,6 +63,7 @@ export interface SiteSearchListCopyModel
 
 export interface SiteSearchListRenderModel {
   copy: SiteSearchListCopyModel;
+  forkFeaturesPaused?: boolean;
   items: SiteSearchProviderItemModel[];
   placeholder: string;
   reorder?: ReorderCopyModel;
@@ -74,12 +79,14 @@ export interface SiteSearchProviderDraft {
 }
 
 export interface SiteAutocompleteCopy {
+  forkBadge?: string;
   suggestionLabel: string;
   suggestionHelp: string;
 }
 
-export function SiteAutocompleteField({ copy, value, onChange }: {
+export function SiteAutocompleteField({ copy, disabled, value, onChange }: {
   copy: SiteAutocompleteCopy;
+  disabled?: boolean;
   value?: string;
   onChange(value: string): void;
 }) {
@@ -87,12 +94,14 @@ export function SiteAutocompleteField({ copy, value, onChange }: {
     <div className="_x_extension_shortcut_field_2024_unique_">
       <div className="_x_extension_shortcut_label_row_2024_unique_">
         <span className="_x_extension_shortcut_label_2024_unique_">{copy.suggestionLabel}</span>
+        {copy.forkBadge && <SettingBadge label={copy.forkBadge} />}
         <InfoButton tooltip={copy.suggestionHelp} />
       </div>
       <input
         aria-label={copy.suggestionLabel}
         autoComplete="off"
         className="_x_extension_shortcut_input_2024_unique_"
+        disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.value)}
         placeholder="https://example.com/suggest?q={query}"
         value={value || ''}
@@ -160,6 +169,7 @@ export interface SiteSearchListOptions {
   onLocateDuplicate(template: string): void;
   // Present on lists the reader can order; rows then drag and show move buttons.
   onMove?(fromIndex: number, toIndex: number): void;
+  onToggle?(key: string, isBuiltin: boolean, enabled: boolean): void | Promise<void>;
   onRemove(key: string, isBuiltin: boolean): void | Promise<void>;
   onSave(
     key: string,
@@ -184,11 +194,13 @@ function RequiredLabel({
 
 function ProviderEditor({
   copy,
+  forkFeaturesPaused,
   item,
   onCancel,
   onSave
 }: {
   copy: SiteSearchListCopyModel;
+  forkFeaturesPaused?: boolean;
   item: SiteSearchProviderItemModel;
   onCancel(): void;
   onSave(
@@ -233,7 +245,7 @@ function ProviderEditor({
         />
       </div>
       {(item.templateEditable || item.template.includes('{query}')) && (
-        <SiteAutocompleteField copy={copy} value={draft.suggestionTemplate} onChange={(value) => updateDraft('suggestionTemplate', value)} />
+        <SiteAutocompleteField copy={copy} disabled={forkFeaturesPaused} value={draft.suggestionTemplate} onChange={(value) => updateDraft('suggestionTemplate', value)} />
       )}
       <div className="_x_extension_shortcut_field_2024_unique_">
         <RequiredLabel>{copy.keyLabel}</RequiredLabel>
@@ -424,6 +436,20 @@ export function SiteSearchList({
                     total={model.items.length}
                   />
                 ) : null}
+                {options.onToggle && model.copy.enableLabel && (
+                  <span className="lumno-fork-source-switch">
+                    {model.copy.forkBadge && <SettingBadge label={model.copy.forkBadge} />}
+                    <SettingSwitch
+                      model={{
+                        id: `site-search-enabled-${item.id}`,
+                        ariaLabel: `${model.copy.enableLabel} · ${item.name}`,
+                        checked: item.enabled === true,
+                        disabled: model.forkFeaturesPaused || item.canEnable === false
+                      }}
+                      onChange={(enabled) => void options.onToggle?.(item.key, item.isBuiltin, enabled)}
+                    />
+                  </span>
+                )}
                 <button
                   aria-label={model.copy.editLabel}
                   className="_x_extension_shortcut_edit_2024_unique_"
@@ -437,7 +463,7 @@ export function SiteSearchList({
                 >
                   <RemixIcon name="ri-edit-line" />
                 </button>
-                <InlinePopconfirm
+                {(!item.isBuiltin || !options.onToggle) && <InlinePopconfirm
                   copy={{
                     cancelLabel: model.copy.cancelLabel,
                     confirmLabel: model.copy.confirmLabel,
@@ -448,11 +474,12 @@ export function SiteSearchList({
                   triggerAriaLabel={model.copy.removeLabel}
                   triggerClassName="_x_extension_shortcut_remove_2024_unique_"
                   triggerIconName="ri-delete-bin-4-line"
-                />
+                />}
               </div>
             </div>
             <ProviderEditor
               copy={model.copy}
+              forkFeaturesPaused={model.forkFeaturesPaused}
               item={item}
               onCancel={() => setExpandedId(null)}
               onSave={options.onSave}

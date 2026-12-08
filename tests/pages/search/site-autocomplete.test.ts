@@ -4,6 +4,7 @@ import { SURFACES, openSearchSurface, suggestionOf } from './surfaces';
 
 const provider = {
   id: 'example-docs',
+  _xIsCustom: true,
   key: 'docs',
   name: 'Example Docs',
   template: 'https://example.com/search?q={query}',

@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { newtabOpenInNewTab, progressTrackingEnabled } from '../../../domain/settings';
 import type { NewtabOpenInNewTabSurface } from '../../../domain/settings/newtab-page';
+import { useBrowserPermissions } from './browser-data-permissions';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useMessages, useOptionsPage } from '../../app/context';
 import { saveSetting } from '../../app/save-setting';
@@ -36,6 +37,7 @@ export function GeneralNewtabSection() {
   const t = useMessages();
   const progressTracking = useSetting(settingsStore, progressTrackingEnabled);
   const surfaces = useSetting(settingsStore, newtabOpenInNewTab);
+  const bookmarksAllowed = useBrowserPermissions().has('bookmarks');
   const handlers = useMemo<SettingsRowsHandlers>(() => ({
     onToggle(key, checked) {
       if (key === progressTrackingEnabled.key) {
@@ -70,10 +72,12 @@ export function GeneralNewtabSection() {
             info: t('settings_newtab_open_in_new_tab_desc', '不勾选的在当前页打开，按住 Shift 可临时换成另一种，搜索时按住 Option/Alt 分屏打开')
           },
           groupId: newtabOpenInNewTab.key,
+          description: bookmarksAllowed ? undefined : t('settings_permission_bookmarks_required', 'Grant Bookmarks access in Privacy → Browser permissions to use bookmark controls.'),
           ariaLabel: t('settings_newtab_open_in_new_tab_title', '点击后在新标签页打开'),
           checkboxes: {
             items: OPEN_IN_NEW_TAB_SURFACES.map(({ surface, id, labelKey }) => ({
               checked: surfaces[surface],
+              disabled: surface === 'bookmarks' && !bookmarksAllowed,
               id,
               label: surfaceTitle(t, surface),
               labelKey,

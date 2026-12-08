@@ -411,7 +411,7 @@
     "message": "Clear exclusion rules"
   },
   "settings_search_autocomplete_provider": {
-    "message": "Autocomplete provider"
+    "message": "General search suggestions"
   },
   "settings_search_autocomplete_provider_help": {
     "message": "Web providers receive partial queries as you type. This only changes general search suggestions."
@@ -1390,6 +1390,156 @@
   },
   "blacklist_section_desc": {
     "message": "Add websites to hide from search results and the new tab page."
+  },
+  "settings_search_switch_suggestions": {
+    "message": "Switch-to-tab suggestions"
+  },
+  "shortcuts_provider_enabled": {
+    "message": "Enable search source"
+  },
+  "settings_privacy_browser_access_help": {
+    "message": "Choose which permissions Lumno can use. Turning one on may open a browser prompt."
+  },
+  "settings_tab_fork": {
+    "message": "Fork features"
+  },
+  "settings_fork_badge": {
+    "message": "Fork"
+  },
+  "settings_fork_enabled": {
+    "message": "Enable fork features"
+  },
+  "settings_privacy_browser_access": {
+    "message": "Browser permissions"
+  },
+  "settings_quick_answers_title": {
+    "message": "Quick answers"
+  },
+  "settings_quick_answers_help": {
+    "message": "Show answers as you type in Lumno. Quick answers run on this device."
+  },
+  "settings_quick_answers_calculator": {
+    "message": "Calculator"
+  },
+  "settings_quick_answers_calculator_help": {
+    "message": "Try (6 * 9) + 1."
+  },
+  "settings_quick_answers_units": {
+    "message": "Unit conversions"
+  },
+  "settings_quick_answers_units_help": {
+    "message": "Convert length, temperature, mass, volume, speed, and time. Try 5 km or 72 F to C."
+  },
+  "settings_quick_answers_element": {
+    "message": "Element lookup"
+  },
+  "settings_quick_answers_element_help": {
+    "message": "Experimental. Type element Fe, element oxygen, or element 26 for symbols and atomic numbers."
+  },
+  "settings_quick_answers_size": {
+    "message": "Preview size"
+  },
+  "settings_quick_answers_color": {
+    "message": "Color previews"
+  },
+  "settings_quick_answers_color_help": {
+    "message": "Try #34D399, rgb(52, 211, 153), or hsl(158 64% 52%). Open the swatch to compare formats."
+  },
+  "settings_quick_answers_size_small": {
+    "message": "Small"
+  },
+  "settings_quick_answers_auto_details": {
+    "message": "Open details automatically"
+  },
+  "settings_quick_answers_auto_details_help": {
+    "message": "Show color formats, unit equivalents, and element details above search results as you type."
+  },
+  "settings_quick_answers_color_format": {
+    "message": "Color format beside input"
+  },
+  "settings_quick_answers_color_format_input": {
+    "message": "Match input"
+  },
+  "settings_quick_answers_size_large": {
+    "message": "Large"
+  },
+  "search_quick_answer_details": {
+    "message": "Quick answer details"
+  },
+  "search_quick_answer_element": {
+    "message": "Element"
+  },
+  "search_quick_answer_atomic_number": {
+    "message": "Atomic number"
+  },
+  "settings_fork_help": {
+    "message": "Turn this off to pause autocomplete and quick answers and lock marked editing controls. Browser permissions stay available, and your saved search sources, result visibility, and blocklist rules still apply."
+  },
+  "settings_fork_autocomplete_detail": {
+    "message": "Choose local search history or a web provider. Web providers receive partial queries as you type."
+  },
+  "settings_fork_site_detail": {
+    "message": "Custom search sources can suggest queries through an HTTPS endpoint when you search within that source."
+  },
+  "settings_fork_switch_detail": {
+    "message": "Choose whether search results offer to switch to tabs you already have open."
+  },
+  "settings_fork_sources_detail": {
+    "message": "Choose which engines and websites appear as search scopes. Bundled sources start disabled."
+  },
+  "settings_fork_permissions_detail": {
+    "message": "See what each permission enables. Grant or revoke access even while fork features are paused."
+  },
+  "settings_fork_privacy_detail": {
+    "message": "Find controls for enhanced icons, link previews, selection actions, and progress tracking in one place."
+  },
+  "settings_permission_history_impact": {
+    "message": "Revoking removes history results and Recently visited cards, and limits the visit information available to progress tracking."
+  },
+  "settings_permission_bookmarks_impact": {
+    "message": "Revoking hides bookmark results and the New Tab bookmark grid, including its folder actions."
+  },
+  "settings_permission_top_sites_impact": {
+    "message": "Revoking removes the browser’s Top Sites list from search results and New Tab site cards. The cards can still use history where available."
+  },
+  "settings_permission_context_menus": {
+    "message": "Right-click menu"
+  },
+  "settings_permission_context_menus_impact": {
+    "message": "Revoking disables the page right-click action for adding Lumno shortcuts. The Lumno toolbar button can still add shortcuts."
+  },
+  "settings_permission_web_request": {
+    "message": "Link preview redirects"
+  },
+  "settings_permission_web_request_impact": {
+    "message": "Revoking stops the browser from reporting preview frame redirects to Lumno. Some previews that redirect to another site may fail to load."
+  },
+  "settings_permission_result_types": {
+    "message": "Dimmed result types need access in Privacy → Browser permissions."
+  },
+  "settings_permission_bookmarks_required": {
+    "message": "Grant Bookmarks access in Privacy → Browser permissions to use bookmark controls."
+  },
+  "settings_permission_recent_history_required": {
+    "message": "Recently visited cards require History access in Privacy → Browser permissions."
+  },
+  "settings_privacy_title": {
+    "message": "Privacy"
+  },
+  "settings_privacy_site_autocomplete": {
+    "message": "Site autocomplete requests"
+  },
+  "blacklist_import_domains": {
+    "message": "Import domains"
+  },
+  "blacklist_import_domains_help": {
+    "message": "Paste one domain per line. Each rule hides that domain and its subdomains from Lumno results."
+  },
+  "blacklist_import_invalid_line": {
+    "message": "Line {line} needs a domain name."
+  },
+  "blacklist_import_too_large": {
+    "message": "These domains exceed the storage limit for the global blocklist."
   },
   "blacklist_group_custom": {
     "message": "Block Globally"

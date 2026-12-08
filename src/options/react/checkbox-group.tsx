@@ -3,6 +3,7 @@ import { RemixIcon } from '../../shared/react/remix-icon';
 
 export interface CheckboxItemModel {
   checked: boolean;
+  disabled?: boolean;
   id: string;
   label: string;
   labelKey: string;
@@ -49,6 +50,7 @@ export function CheckboxGroup({
             ? '_x_extension_checkbox_2026_unique_ _x_extension_order_chip_2026_unique_'
             : '_x_extension_checkbox_2026_unique_'}
           data-sortable={sortable ? 'true' : undefined}
+          data-permission-blocked={item.disabled ? 'true' : undefined}
           data-value={item.value}
           key={item.value}
         >
@@ -56,7 +58,8 @@ export function CheckboxGroup({
             <RemixIcon name="ri-draggable" />
           ) : null}
           <input
-            checked={selected.has(item.value)}
+            checked={!item.disabled && selected.has(item.value)}
+            disabled={item.disabled}
             data-search-result-source-type={item.value}
             id={item.id}
             onKeyDown={sortable ? (event) => {
