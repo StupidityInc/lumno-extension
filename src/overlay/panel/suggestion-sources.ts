@@ -329,7 +329,11 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
       let allSuggestions: OverlaySuggestion[] = localSearchQueryModeActive
         ? suggestions.filter((item) => Boolean(item && scope && item.type === scope.sourceType))
         : (slashCommandModeActive ? [...preSuggestions] : (siteSearchQueryModeActive
-          ? (siteSearchSuggestion ? [siteSearchSuggestion, ...helpCenterRows.getRows(query, searchMode.site, searchMode.site ? getProviderIcon(searchMode.site) : '')] : [])
+          ? (siteSearchSuggestion ? [
+            siteSearchSuggestion,
+            ...helpCenterRows.getRows(query, activeProvider, activeProvider ? getProviderIcon(activeProvider) : ''),
+            ...suggestions.filter((row) => row.type === 'siteSearch' && row.provider === activeProvider)
+          ] : [])
           : (modeCommandActive ? [...preSuggestions] : [...preSuggestions, ...newTabRows, ...suggestions])));
       allSuggestions.forEach((item) => {
         if (!item || !item.url) {

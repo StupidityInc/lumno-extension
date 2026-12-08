@@ -7,6 +7,7 @@ const STRING_FIELDS = [
   'id',
   'name',
   'template',
+  'suggestionTemplate',
   'action',
   'submitStrategy',
   'category',

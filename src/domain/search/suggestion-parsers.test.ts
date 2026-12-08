@@ -1,5 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { extractJsonArray, getSuggestionSource, parseJsonpPayload } from './suggestion-parsers';
+import { extractJsonArray, getCustomSuggestionSource, getSuggestionSource, parseJsonpPayload } from './suggestion-parsers';
+
+describe('custom autocomplete endpoints', () => {
+  const site = 'https://example.com/search?q={query}';
+
+  it('encodes search text as one parameter and reads JSON suggestions', () => {
+    const source = getCustomSuggestionSource('https://example.com/suggest?limit=5&q={query}', site);
+    if (!source) throw new Error('The same-origin endpoint was rejected');
+    const url = new URL(source.url('one &q=two # three'));
+    expect([...url.searchParams]).toEqual([['limit', '5'], ['q', 'one &q=two # three']]);
+    expect(source.read(['one two'])).toEqual(['one two']);
+    expect(source.read(['one', ['one two']])).toEqual(['one two']);
+  });
+
+  it.each([
+    'http://example.com/suggest?q={query}',
+    'https://other.example.com/suggest?q={query}',
+    'https://user@example.com/suggest?q={query}',
+    'https://example.com/{query}',
+    'https://example.com/suggest?q={query}&q=fixed',
+    'https://example.com/suggest?q={query}#fragment',
+    'https://example.com/suggest?q=prefix-{query}',
+    'https://example.com/suggest?{query}=value'
+  ])('rejects %s', (endpoint) => {
+    expect(getCustomSuggestionSource(endpoint, site)).toBeNull();
+  });
+});
 
 describe('search engine suggestion parsers', () => {
   it('reads the OpenSearch answer of Google, Bing and Yandex', () => {

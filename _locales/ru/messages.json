@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "Очистить исключения"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "Поставщик автодополнения"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "Веб-сервисы получают часть запроса по мере ввода. Этот параметр влияет только на подсказки общего поиска."
+  },
+  "settings_search_autocomplete_local": {
+    "message": "История поиска на устройстве"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "Без подсказок запросов"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "Использовать текущую поисковую систему"
+  },
   "search_result_priority_autocomplete": {
     "message": "Сначала автозаполнение"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "Название"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "URL автодополнения (необязательно)"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "В режиме поиска по этому сайту он получает часть запроса по мере ввода. Используйте HTTPS-адрес того же источника и {query} в качестве значения параметра запроса."
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "Используйте HTTPS-адрес того же источника и {query} в качестве значения одного параметра запроса."
   },
   "shortcuts_label_template": {
     "message": "URL поиска"

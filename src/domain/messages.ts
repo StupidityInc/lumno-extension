@@ -332,8 +332,8 @@ interface BackgroundMessages {
     reply: { suggestions: SuggestionLike[] };
   };
   getSearchEngineSuggestions: {
-    request: { query: string; context?: SearchContext; localSuggestions?: SuggestionLike[]; searchFirst?: boolean };
-    reply: { suggestions: SuggestionLike[]; aborted: boolean; hasRemoteSuggestions: boolean };
+    request: { query: string; context?: SearchContext; localSuggestions?: SuggestionLike[]; searchFirst?: boolean; siteKey?: string };
+    reply: { suggestions: SuggestionLike[]; aborted: boolean; hasRemoteSuggestions: boolean; completions?: string[] };
   };
   recordSearchSuggestionSelection: {
     request: { query: string; url: string; title?: string; type?: string; source?: string };

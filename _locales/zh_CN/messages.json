@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "清空排除规则"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "自动补全提供方"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "使用网络提供方时，输入中的查询会发送给该提供方。此设置仅影响通用搜索建议。"
+  },
+  "settings_search_autocomplete_local": {
+    "message": "本机搜索历史"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "关闭查询建议"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "使用当前网页搜索引擎"
+  },
   "search_result_priority_autocomplete": {
     "message": "补全优先"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "名称"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "自动补全网址（选填）"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "在此网站的搜索模式中，输入中的查询会发送给该网站。请使用同源 HTTPS 网址，并将 {query} 用作查询参数值。"
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "请使用同源 HTTPS 自动补全网址，并将 {query} 用作一个查询参数值。"
   },
   "shortcuts_label_template": {
     "message": "搜索链接"

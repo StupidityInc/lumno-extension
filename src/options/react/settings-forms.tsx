@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { BlacklistMatchMode } from './blacklist-list';
 import {
+  SiteAutocompleteField,
   SiteSearchProviderCategoryControl,
+  type SiteAutocompleteCopy,
   type SiteSearchProviderCategoryCopyModel,
   type SiteSearchProviderDraft,
   type SiteSearchSaveResult
@@ -16,7 +18,7 @@ import { queryHtmlTag } from '../../shared/dom-lookup';
 import { RemixIcon } from '../../shared/react/remix-icon';
 
 export interface SiteSearchFormCopyModel
-  extends SiteSearchProviderCategoryCopyModel {
+  extends SiteSearchProviderCategoryCopyModel, SiteAutocompleteCopy {
   addLabel: string;
   aliasLabel: string;
   aliasPlaceholder: string;
@@ -189,6 +191,7 @@ export function SiteSearchForm({
             value={draft.template}
           />
         </div>
+        <SiteAutocompleteField copy={model.copy} value={draft.suggestionTemplate} onChange={(value) => updateDraft('suggestionTemplate', value)} />
         <div className="_x_extension_shortcut_field_2024_unique_">
           <label
             className="_x_extension_shortcut_label_2024_unique_"

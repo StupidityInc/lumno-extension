@@ -192,6 +192,7 @@ interface SiteSearchProvider {
   name?: string;
   // URL with {query} where the query goes; an AI provider may have none.
   template?: string;
+  suggestionTemplate?: string;
   // 'openAndSubmit' for providers whose page takes the query after loading.
   action?: string;
   submitStrategy?: string;

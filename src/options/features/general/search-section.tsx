@@ -3,9 +3,12 @@
 // first, whether Enter switches to a result's open tab, the browser content
 // types shown and their order, how many results show, and fuzzy pinyin.
 import { useMemo } from 'react';
+import { SEARCH_ENGINES } from '../../../domain/search/search-engines';
+import { getSuggestionSource } from '../../../domain/search/suggestion-parsers';
 import type { SearchSourceType } from '../../../domain/search/types';
 import { overlayTabPriority } from '../../../domain/settings/overlay-panel';
 import {
+  searchAutocompleteProvider,
   searchFuzzyPinyinEnabled,
   searchResultDisplayLimit,
   searchResultPriority,
@@ -29,6 +32,7 @@ const SOURCE_TYPES: ReadonlyArray<{ value: SearchSourceType; id: string; labelKe
 interface SearchValues {
   tabPosition: string;
   priority: string;
+  autocompleteProvider: string;
   quickSwitch: boolean;
   displayLimit: number;
   fuzzyPinyin: boolean;
@@ -127,6 +131,27 @@ function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] 
         ariaLabel: t('settings_overlay_tab_priority_title', '快速切换已开启标签页')
       }
     },
+    {
+      type: 'select',
+      key: searchAutocompleteProvider.key,
+      title: {
+        text: t('settings_search_autocomplete_provider', 'Autocomplete provider'),
+        id: `${searchAutocompleteProvider.key}-title`,
+        info: t('settings_search_autocomplete_provider_help', 'Web providers receive partial queries as you type. This only changes general search suggestions.')
+      },
+      select: {
+        id: searchAutocompleteProvider.key,
+        labelledBy: `${searchAutocompleteProvider.key}-title`,
+        value: values.autocompleteProvider,
+        items: [
+          { value: 'local', labelKey: 'settings_search_autocomplete_local', label: t('settings_search_autocomplete_local', 'On-device search history') },
+          { value: 'off', labelKey: 'settings_search_autocomplete_off', label: t('settings_search_autocomplete_off', 'No query suggestions') },
+          { value: 'engine', labelKey: 'settings_search_autocomplete_engine', label: t('settings_search_autocomplete_engine', 'Use the current web search engine') },
+          ...SEARCH_ENGINES.filter((engine) => getSuggestionSource(engine.id))
+            .map((engine) => ({ value: engine.id, label: engine.name, labelKey: '' }))
+        ]
+      }
+    },
     getSourceTypesRow(t, values),
     {
       type: 'slider',
@@ -165,6 +190,7 @@ export function GeneralSearchSection() {
   const t = useMessages();
   const tabPosition = useSetting(settingsStore, searchResultTabPosition);
   const priority = useSetting(settingsStore, searchResultPriority);
+  const autocompleteProvider = useSetting(settingsStore, searchAutocompleteProvider);
   const quickSwitch = useSetting(settingsStore, overlayTabPriority);
   const displayLimit = useSetting(settingsStore, searchResultDisplayLimit);
   const fuzzyPinyin = useSetting(settingsStore, searchFuzzyPinyinEnabled);
@@ -188,6 +214,8 @@ export function GeneralSearchSection() {
           saveSetting(settingsStore, searchResultTabPosition, searchResultTabPosition.parse(value));
         } else if (key === searchResultPriority.key) {
           saveSetting(settingsStore, searchResultPriority, searchResultPriority.parse(value));
+        } else if (key === searchAutocompleteProvider.key) {
+          saveSetting(settingsStore, searchAutocompleteProvider, searchAutocompleteProvider.parse(value));
         }
       },
       onSlide(key, value) {
@@ -222,6 +250,7 @@ export function GeneralSearchSection() {
   const rows = getSearchRows(t, {
     tabPosition,
     priority,
+    autocompleteProvider,
     quickSwitch,
     displayLimit,
     fuzzyPinyin,

@@ -7,6 +7,7 @@ import { getActiveBuiltinSiteSearchProviders } from '../../options-site-search';
 import type { GetMessage } from '../../options-types';
 import type { ReorderCopyModel } from '../../react/reorder-buttons';
 import type { SiteSearchListCopyModel, SiteSearchListRenderModel, SiteSearchProviderItemModel } from '../../react/site-search-list';
+import { getSiteAutocompleteCopy } from '../site-search/error-copy';
 import type { SiteSearchProvidersState } from '../site-search/providers';
 import { getProviderIconUrl, getProviderName, type ListedSiteSearchProvider } from './provider-display';
 
@@ -24,6 +25,7 @@ interface SiteSearchListModels {
 
 function getSiteSearchListCopy(t: GetMessage): SiteSearchListCopyModel {
   return {
+    ...getSiteAutocompleteCopy(t),
     aliasLabel: t('shortcuts_label_alias', '别名'),
     aliasPlaceholder: t('shortcuts_placeholder_alias', '选填，例如 小破站、油管等'),
     cancelLabel: t('shortcuts_cancel', '取消'),
@@ -102,6 +104,7 @@ function getSiteSearchProviderItemModel(
     meta: `${item.key || ''} · ${item.template || ''}`,
     name: getProviderName(t, item),
     normalizedTemplate,
+    suggestionTemplate: item.suggestionTemplate,
     template: String(item.template || ''),
     templateEditable: isCustom
   };

@@ -28,6 +28,8 @@ const siteModel: SiteSearchFormRenderModel = {
     queryInsertLabel: '插入查询变量',
     searchEngineCategoryLabel: '搜索引擎',
     siteCategoryLabel: '站内搜索',
+    suggestionLabel: 'Autocomplete URL',
+    suggestionHelp: 'Use an HTTPS endpoint.',
     templateHelp: '模板必须包含 {query}',
     templateLabel: '搜索模板',
     templatePlaceholder: 'https://example.com?q={query}'
@@ -132,14 +134,17 @@ describe('Options settings forms', () => {
 
     const buttons = getTags(host, 'button:not(._x_extension_info_button_2026_unique_)', 'button');
     act(() => buttons[0]?.click());
-    const inputs = getTags(host, 'input', 'input');
+    const key = getTag(host, '#_x_extension_site_search_key_2024_unique_', 'input');
+    const endpoint = getTag(host, 'input[aria-label="Autocomplete URL"]', 'input');
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(
         HTMLInputElement.prototype,
         'value'
       )?.set;
-      setter?.call(inputs[1], 'yt');
-      inputs[1]?.dispatchEvent(new Event('input', { bubbles: true }));
+      setter?.call(key, 'yt');
+      key.dispatchEvent(new Event('input', { bubbles: true }));
+      setter?.call(endpoint, 'https://example.com/suggest?q={query}');
+      endpoint.dispatchEvent(new Event('input', { bubbles: true }));
       buttons[1]?.click();
     });
     await act(async () => {
@@ -150,7 +155,8 @@ describe('Options settings forms', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
       key: 'yt',
       category: 'site',
-      template: '{query}'
+      template: '{query}',
+      suggestionTemplate: 'https://example.com/suggest?q={query}'
     }));
   });
 

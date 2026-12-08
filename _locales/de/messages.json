@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "Ausschlussregeln löschen"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "Anbieter für Autovervollständigung"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "Webanbieter erhalten Suchanfragen bereits während der Eingabe. Die Einstellung gilt nur für allgemeine Suchvorschläge."
+  },
+  "settings_search_autocomplete_local": {
+    "message": "Suchverlauf auf diesem Gerät"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "Keine Suchvorschläge"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "Aktuelle Websuchmaschine verwenden"
+  },
   "search_result_priority_autocomplete": {
     "message": "Vervollständigung zuerst"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "Name"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "URL für Autovervollständigung (optional)"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "In ihrem Suchmodus erhält diese Website Suchanfragen bereits während der Eingabe. Verwenden Sie dieselbe HTTPS-Herkunft und {query} als Wert eines Abfrageparameters."
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "Verwenden Sie dieselbe HTTPS-Herkunft und {query} als Wert eines einzelnen Abfrageparameters."
   },
   "shortcuts_label_template": {
     "message": "Such-URL"

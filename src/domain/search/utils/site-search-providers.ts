@@ -378,6 +378,9 @@ function normalizeSiteSearchProvider(item: ProviderInput, baseProvider?: Provide
     iconUrl: inheritedText(item, baseProvider, 'iconUrl')
   };
   const builtinKey = inheritedText(item, baseProvider, 'builtinKey').toLowerCase();
+  if (typeof item?.suggestionTemplate === 'string' && item.suggestionTemplate) {
+    provider.suggestionTemplate = item.suggestionTemplate;
+  }
   if (builtinKey) {
     provider.builtinKey = builtinKey;
   }

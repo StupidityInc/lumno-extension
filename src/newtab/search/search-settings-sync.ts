@@ -7,6 +7,7 @@ import {
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
   numberShortcutInstantEnabled,
+  searchAutocompleteProvider,
   searchBlacklist,
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   getShownSearchResultSourceTypes,
@@ -106,6 +107,10 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
     }
   });
   searchEngine.store.subscribe(refreshSuggestions);
+  settings.subscribe(searchAutocompleteProvider, () => {
+    searchResults.setLastEngineResponse([]);
+    refreshSuggestions();
+  });
   settings.subscribe([
     searchResultPriority,
     ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,

@@ -4,7 +4,8 @@
 // and the query is still the one typed; a newer request or cancel() drops
 // the rest, the wait before the engine included.
 import type { SearchContext } from '../../domain/messages';
-import type { SearchSourceType, SuggestionLike } from '../../domain/search/types';
+import type { SearchSourceType, SiteSearchProvider, SuggestionLike } from '../../domain/search/types';
+import { buildSearchUrlFromTemplate } from '../../domain/search/utils/site-search-providers';
 import * as LumnoMessaging from '../../platform/messaging';
 import type { SearchQuery } from './search-query';
 import type { SearchResults } from './search-results';
@@ -29,6 +30,11 @@ interface RowHandlers {
   onLocalLate?(): void;
   // The engine's rows, or null when it had none, aborted or failed.
   onRemote(rows: SuggestionLike[] | null, localRows: SuggestionLike[]): void;
+}
+
+interface SiteCompletionRow extends SuggestionLike {
+  provider: SiteSearchProvider;
+  searchQuery: string;
 }
 
 class SuggestionSource {
@@ -99,6 +105,31 @@ class SuggestionSource {
       }
     }
     return id;
+  }
+
+  requestSite(query: string, context: SearchContext, provider: SiteSearchProvider, onReply: (rows: SiteCompletionRow[]) => void): void {
+    this.clearTimers();
+    const id = this.results.beginRequest();
+    if (!provider.suggestionTemplate) {
+      return;
+    }
+    const isCurrent = () => this.results.isCurrentRequest(id) && query === this.query.text;
+    this.remoteTimer = setTimeout(() => {
+      this.remoteTimer = null;
+      if (isCurrent()) {
+        this.send<'getSearchEngineSuggestions'>({ action: 'getSearchEngineSuggestions', query, context, siteKey: provider.key }, (reply) => {
+          if (isCurrent() && !chrome.runtime?.lastError && !reply?.aborted && reply?.completions?.length) {
+            onReply(reply.completions.map((text) => ({
+              type: 'siteSearch',
+              title: text,
+              url: buildSearchUrlFromTemplate(provider.template, text),
+              provider,
+              searchQuery: text
+            })));
+          }
+        });
+      }
+    }, 120);
   }
 
   // Drops every request made so far and the waits that came with it.

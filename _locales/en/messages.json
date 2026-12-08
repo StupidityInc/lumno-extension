@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "Clear exclusion rules"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "Autocomplete provider"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "Web providers receive partial queries as you type. This only changes general search suggestions."
+  },
+  "settings_search_autocomplete_local": {
+    "message": "On-device search history"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "No query suggestions"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "Use the current web search engine"
+  },
   "search_result_priority_autocomplete": {
     "message": "Autocomplete First"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "Name"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "Autocomplete URL (optional)"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "This site receives partial queries in its search mode. Use an HTTPS URL on the same origin with {query} as a query parameter value."
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "Use a same-origin HTTPS autocomplete URL with one {query} parameter value."
   },
   "shortcuts_label_template": {
     "message": "Search URL"

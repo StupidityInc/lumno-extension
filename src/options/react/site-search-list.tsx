@@ -34,11 +34,12 @@ export interface SiteSearchProviderItemModel {
   normalizedTemplate: string;
   secondaryBadgeText?: string;
   template: string;
+  suggestionTemplate?: string;
   templateEditable: boolean;
 }
 
 export interface SiteSearchListCopyModel
-  extends SiteSearchProviderCategoryCopyModel {
+  extends SiteSearchProviderCategoryCopyModel, SiteAutocompleteCopy {
   aliasLabel: string;
   aliasPlaceholder: string;
   cancelLabel: string;
@@ -69,6 +70,35 @@ export interface SiteSearchProviderDraft {
   key: string;
   name: string;
   template: string;
+  suggestionTemplate?: string;
+}
+
+export interface SiteAutocompleteCopy {
+  suggestionLabel: string;
+  suggestionHelp: string;
+}
+
+export function SiteAutocompleteField({ copy, value, onChange }: {
+  copy: SiteAutocompleteCopy;
+  value?: string;
+  onChange(value: string): void;
+}) {
+  return (
+    <div className="_x_extension_shortcut_field_2024_unique_">
+      <div className="_x_extension_shortcut_label_row_2024_unique_">
+        <span className="_x_extension_shortcut_label_2024_unique_">{copy.suggestionLabel}</span>
+        <InfoButton tooltip={copy.suggestionHelp} />
+      </div>
+      <input
+        aria-label={copy.suggestionLabel}
+        autoComplete="off"
+        className="_x_extension_shortcut_input_2024_unique_"
+        onChange={(event) => onChange(event.currentTarget.value)}
+        placeholder="https://example.com/suggest?q={query}"
+        value={value || ''}
+      />
+    </div>
+  );
 }
 
 export function SiteSearchProviderCategoryControl({
@@ -172,6 +202,7 @@ function ProviderEditor({
     category: item.category,
     key: item.key,
     name: item.name,
+    ...(item.suggestionTemplate ? { suggestionTemplate: item.suggestionTemplate } : {}),
     template: item.template
   });
   const [error, setError] = useState('');
@@ -201,6 +232,9 @@ function ProviderEditor({
           value={draft.template}
         />
       </div>
+      {(item.templateEditable || item.template.includes('{query}')) && (
+        <SiteAutocompleteField copy={copy} value={draft.suggestionTemplate} onChange={(value) => updateDraft('suggestionTemplate', value)} />
+      )}
       <div className="_x_extension_shortcut_field_2024_unique_">
         <RequiredLabel>{copy.keyLabel}</RequiredLabel>
         <input

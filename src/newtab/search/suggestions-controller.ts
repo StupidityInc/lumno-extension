@@ -521,7 +521,8 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           item.type === searchMode.local.sourceType
         ))
         : (slashCommandModeActive ? [...preSuggestions] : (siteSearchQueryModeActive
-          ? (siteSearchSuggestion ? [siteSearchSuggestion, ...helpCenterSuggestions] : [])
+          ? (siteSearchSuggestion ? [siteSearchSuggestion, ...helpCenterSuggestions,
+            ...suggestions.filter((row) => row.type === 'siteSearch' && row.provider === siteSearchProvider)] : [])
           : (toggleCommandActive ? [...preSuggestions] : groupedDefaultSuggestions)));
       allSuggestions.forEach((item) => {
         if (!item || !item.url) {
@@ -734,6 +735,17 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     const requestLocalSearchScope = searchMode.local;
     if (!requestLocalSearchScope && isSlashCommandInput(query)) {
       void renderSuggestions([], query);
+      return;
+    }
+    const site = searchMode.site;
+    if (site) {
+      directNavigationSettleController.cancel();
+      void renderSuggestions([], searchQuery.text);
+      suggestionSource.requestSite(searchQuery.text, 'newtab', site, (rows) => {
+        if (searchMode.site === site) {
+          void renderSuggestions(rows, query);
+        }
+      });
       return;
     }
     const immediate = options && options.immediate;

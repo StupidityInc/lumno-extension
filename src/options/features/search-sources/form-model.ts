@@ -1,10 +1,12 @@
 // The copy of the form that adds a custom site search.
 import type { GetMessage } from '../../options-types';
 import type { SiteSearchFormRenderModel } from '../../react/settings-forms';
+import { getSiteAutocompleteCopy } from '../site-search/error-copy';
 
 function getSiteSearchFormModel(t: GetMessage): SiteSearchFormRenderModel {
   return {
     copy: {
+      ...getSiteAutocompleteCopy(t),
       addLabel: t('shortcuts_add', '添加自定义搜索'),
       aliasLabel: t('shortcuts_label_alias', '别名'),
       aliasPlaceholder: t(

@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "除外ルールを空にする"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "オートコンプリートの提供元"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "ウェブの提供元を選ぶと、入力中の検索語が送信されます。この設定は通常の検索候補にのみ適用されます。"
+  },
+  "settings_search_autocomplete_local": {
+    "message": "端末内の検索履歴"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "クエリ候補を表示しない"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "現在のウェブ検索エンジンを使う"
+  },
   "search_result_priority_autocomplete": {
     "message": "補完を優先"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "名前"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "オートコンプリート URL（任意）"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "このサイトの検索モードでは、入力中の検索語がサイトに送信されます。同じオリジンの HTTPS URL を使い、クエリパラメーターの値に {query} を指定してください。"
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "同じオリジンの HTTPS URL を使い、1 つのクエリパラメーターの値に {query} を指定してください。"
   },
   "shortcuts_label_template": {
     "message": "検索URL"

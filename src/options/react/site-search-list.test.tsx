@@ -38,6 +38,8 @@ const model: SiteSearchListRenderModel = {
     saveLabel: '保存修改',
     searchEngineCategoryLabel: '搜索引擎',
     siteCategoryLabel: '站内搜索',
+    suggestionLabel: 'Autocomplete URL',
+    suggestionHelp: 'Use an HTTPS endpoint.',
     templateHelp: '搜索模板需要包含 {query}',
     templateLabel: '搜索模板'
   },

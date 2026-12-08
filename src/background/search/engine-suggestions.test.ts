@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bootSearchWorker, engineSuggestions, onAbort, requestSuggestions, suggestionQuery, wait } from '../../../tests/fakes/worker-search';
+import { bootSearchWorker as bootWorker, engineSuggestions, onAbort, requestSuggestions, suggestionQuery, wait } from '../../../tests/fakes/worker-search';
 import type { FetchHandler } from '../../../tests/fakes/worker';
+import { searchAutocompleteProvider, searchInputHistory, siteSearchCustom } from '../../domain/settings/search';
+
+function bootSearchWorker(options: NonNullable<Parameters<typeof bootWorker>[0]> = {}) {
+  return bootWorker({ ...options, sync: { [searchAutocompleteProvider.key]: 'engine', ...options.sync } });
+}
 
 const KEYWORD_SUGGESTIONS = ['什么东西', '什么东西补血', '什么东西解酒', '什么东西补钙', '什么东西补铁', '什么东西越剪越大', '什么东西养胃', '什么东西化痰'];
 
@@ -90,6 +95,51 @@ describe('merging search engine suggestions into the local results', () => {
 });
 
 describe('remote suggestion requests', () => {
+  it('uses on-device history by default, including when the page triggers prefetch', async () => {
+    const fetch = vi.fn<FetchHandler>(() => { throw new Error('network disabled'); });
+    const worker = await bootWorker({
+      fetch,
+      configure(fake) {
+        void fake.chrome.storage.local.set({ [searchInputHistory.key]: ['weather tomorrow', 'other', 'weather today'] });
+      }
+    });
+    const query = 'weather';
+    await requestSuggestions(worker, { action: 'getSearchSuggestions', context: 'newtab', query });
+    await wait(150);
+    const reply = await requestSuggestions(worker, { action: 'getSearchEngineSuggestions', context: 'newtab', query });
+    expect(reply.suggestions.filter(isEngineRow).map((item) => item.title)).toEqual(['weather today', 'weather tomorrow']);
+    expect(fetch.mock.calls.some(([url]) => suggestionQuery(url) === query)).toBe(false);
+  });
+
+  it('can use DuckDuckGo suggestions and still open them on the current search engine', async () => {
+    const fetch = vi.fn<FetchHandler>((url) => {
+      if (new URL(url).hostname === 'duckduckgo.com') return engineSuggestions('weather', ['weather today']);
+      throw new Error('network disabled');
+    });
+    const worker = await bootSearchWorker({ fetch, sync: { [searchAutocompleteProvider.key]: 'duckduckgo' } });
+    const reply = await requestSuggestions(worker, { action: 'getSearchEngineSuggestions', context: 'overlay', query: 'weather' });
+    expect(reply.suggestions.filter(isEngineRow)).toMatchObject([{ url: 'https://www.google.com/search?q=weather%20today' }]);
+    expect(fetch).toHaveBeenCalledWith('https://duckduckgo.com/ac/?type=list&q=weather', expect.objectContaining({
+      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store'
+    }));
+  });
+
+  it('looks up the custom endpoint in saved settings and returns only suggestion text for that site', async () => {
+    const fetch = vi.fn<FetchHandler>((url) => {
+      if (new URL(url).pathname === '/suggest') return Response.json(['hello', 'hello world', { url: 'https://elsewhere.com' }]);
+      throw new Error('network disabled');
+    });
+    const worker = await bootSearchWorker({ fetch, sync: {
+      [searchAutocompleteProvider.key]: 'off',
+      [siteSearchCustom.key]: [{ key: 'docs', template: 'https://example.com/search?q={query}', suggestionTemplate: 'https://example.com/suggest?q={query}' }]
+    } });
+    const request = { action: 'getSearchEngineSuggestions', context: 'newtab', query: 'hello' };
+    expect(await worker.fake.sendMessage({ ...request, siteKey: 'elsewhere' }, undefined, 1500)).toMatchObject({ completions: [] });
+    expect(await worker.fake.sendMessage({ ...request, siteKey: 'docs' }, undefined, 1500)).toMatchObject({ completions: ['hello world'] });
+    expect(fetch.mock.calls.filter(([url]) => new URL(url).pathname === '/suggest').map(([url]) => url))
+      .toEqual(['https://example.com/suggest?q=hello']);
+  });
+
   it('aborts the fetch of a request a newer one from the same surface replaced', async () => {
     const aborted = vi.fn();
     const worker = await bootSearchWorker({

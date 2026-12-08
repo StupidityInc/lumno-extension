@@ -108,5 +108,43 @@ function getSuggestionSource(engineId: string): SuggestionSource | null {
   return Object.prototype.hasOwnProperty.call(SUGGESTION_SOURCES, engineId) ? SUGGESTION_SOURCES[engineId] : null;
 }
 
-export { extractJsonArray, getSuggestionSource, parseJsonpPayload, readField, readSecondList };
+// A custom endpoint must be on the search site's origin. The only dynamic
+// part is one complete query parameter value.
+function getCustomSuggestionSource(template: unknown, searchTemplate: string): SuggestionSource | null {
+  const marker = 'lumno-autocomplete-query';
+  if (typeof template !== 'string' || template.length > 2048 ||
+      template.includes(marker) || template.split('{query}').length !== 2 || /[\s\\]/.test(template) ||
+      !template.startsWith('https://')) {
+    return null;
+  }
+  try {
+    const url = new URL(template.replace('{query}', marker));
+    const site = new URL(searchTemplate);
+    const host = url.hostname.replace(/\.$/, '');
+    if (url.origin !== site.origin || site.username || site.password || url.username || url.password ||
+        url.hash || url.port || !host.includes('.') || /^[\d.]+$/.test(host) ||
+        /\.(localhost|local|internal|lan|home\.arpa|test|invalid|onion)$/.test(host)) {
+      return null;
+    }
+    const [parameter, ...others] = [...url.searchParams].filter(([, value]) => value === marker);
+    if (!parameter || !parameter[0] || others.length || url.searchParams.getAll(parameter[0]).length !== 1) {
+      return null;
+    }
+    return {
+      kind: 'json',
+      url: (query) => {
+        const request = new URL(url);
+        request.searchParams.set(parameter[0], query);
+        return request.href;
+      },
+      read(response) {
+        return readSecondList(response) || (Array.isArray(response) ? response : []);
+      }
+    };
+  } catch (_error) {
+    return null;
+  }
+}
+
+export { extractJsonArray, getCustomSuggestionSource, getSuggestionSource, parseJsonpPayload, readField, readSecondList };
 export type { SuggestionResponseKind, SuggestionSource };

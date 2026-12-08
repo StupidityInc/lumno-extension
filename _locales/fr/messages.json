@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "Effacer les règles d’exclusion"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "Fournisseur de saisie semi-automatique"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "Les fournisseurs web reçoivent les requêtes partielles pendant la saisie. Ce réglage concerne les suggestions de recherche générale."
+  },
+  "settings_search_autocomplete_local": {
+    "message": "Historique des recherches sur cet appareil"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "Aucune suggestion de requête"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "Utiliser le moteur de recherche web actuel"
+  },
   "search_result_priority_autocomplete": {
     "message": "Saisie semi-automatique d’abord"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "Nom"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "URL de saisie semi-automatique (facultative)"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "Ce site reçoit les requêtes partielles dans son mode de recherche. Utilisez une URL HTTPS de même origine avec {query} comme valeur d’un paramètre de requête."
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "Utilisez une URL HTTPS de même origine avec {query} comme valeur d’un seul paramètre de requête."
   },
   "shortcuts_label_template": {
     "message": "URL de recherche"

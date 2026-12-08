@@ -1,6 +1,7 @@
 // Search: result order, sources, limits and tabs, site and aggregate
 // searches, the default engine, blocklists, and what search remembers.
 import type { SearchSourceType } from '../search/types';
+import { getSuggestionSource } from '../search/suggestion-parsers';
 import { defineSetting } from './define';
 import type { Setting } from './define';
 import { newtabPresentationMode } from './newtab-page';
@@ -38,6 +39,16 @@ const searchResultPriority = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: custom((value): SearchResultPriority => (value === 'search' ? 'search' : 'autocomplete'))
+});
+
+const searchAutocompleteProvider = defineSetting({
+  key: '_x_extension_search_autocomplete_provider_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: custom((value): string => (
+    typeof value === 'string' && (value === 'off' || value === 'engine' || getSuggestionSource(value))
+      ? value : 'local'
+  ))
 });
 
 // The browser content search lists; an empty list turns them all off. Older
@@ -257,6 +268,7 @@ export {
   macosCtrlSuggestionNavigationEnabled,
   normalizeSearchResultSourceType,
   numberShortcutInstantEnabled,
+  searchAutocompleteProvider,
   searchBlacklist,
   searchFuzzyPinyinEnabled,
   searchInputHistory,

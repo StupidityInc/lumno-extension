@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "제외 규칙 지우기"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "자동 완성 제공업체"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "웹 제공업체는 입력 중인 검색어를 받습니다. 이 설정은 일반 검색 제안에만 적용됩니다."
+  },
+  "settings_search_autocomplete_local": {
+    "message": "기기에 저장된 검색 기록"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "검색어 제안 끄기"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "현재 웹 검색 엔진 사용"
+  },
   "search_result_priority_autocomplete": {
     "message": "자동 완성 우선"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "이름"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "자동 완성 URL(선택 사항)"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "이 사이트의 검색 모드에서는 입력 중인 검색어가 사이트로 전송됩니다. 동일 출처의 HTTPS URL을 사용하고 쿼리 매개변수 값으로 {query}를 넣으세요."
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "동일 출처의 HTTPS URL을 사용하고 하나의 쿼리 매개변수 값으로 {query}를 넣으세요."
   },
   "shortcuts_label_template": {
     "message": "검색 URL"

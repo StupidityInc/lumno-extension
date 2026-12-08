@@ -43,6 +43,7 @@ interface OpenTabItem extends BrowserItem {
 interface EngineSuggestionRequest {
   requestKey: string;
   query: string;
+  siteKey?: string;
   controller: AbortController;
   startTimer: ReturnType<typeof setTimeout> | null;
   releaseTimer: ReturnType<typeof setTimeout> | null;

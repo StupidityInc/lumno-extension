@@ -4,6 +4,7 @@
 // name a locale message key in `error`; the page turns it into text.
 import * as AggregateSearchStore from '../domain/search/aggregate-search-store';
 import type { AggregateSearch } from '../domain/search/aggregate-search-store';
+import { getCustomSuggestionSource } from '../domain/search/suggestion-parsers';
 import type { SiteSearchProvider } from '../domain/search/types';
 import * as SearchSiteSearchMatching from '../domain/search/utils/site-search-matching';
 import * as SearchSiteSearchProviders from '../domain/search/utils/site-search-providers';
@@ -57,6 +58,7 @@ interface SiteSearchDraft {
   key?: string;
   name?: string;
   template?: string;
+  suggestionTemplate?: string;
   // Comma-separated, as typed.
   aliases?: string;
   category?: string;
@@ -258,7 +260,7 @@ function createSiteSearchModel() {
     const nameB = String(b.name || b.key || '').trim();
     const templateA = normalizeTemplate(String(a.template || '').trim());
     const templateB = normalizeTemplate(String(b.template || '').trim());
-    if (nameA !== nameB || templateA !== templateB) {
+    if (nameA !== nameB || templateA !== templateB || (a.suggestionTemplate || '') !== (b.suggestionTemplate || '')) {
       return false;
     }
     return JSON.stringify(normalizeAliasList(a.aliases)) === JSON.stringify(normalizeAliasList(b.aliases));
@@ -390,6 +392,10 @@ function createSiteSearchModel() {
     if (!template || !template.includes('{query}')) {
       return { ok: false, error: 'toast_error_template' };
     }
+    const suggestionTemplate = draft?.suggestionTemplate?.trim();
+    if (suggestionTemplate && !getCustomSuggestionSource(suggestionTemplate, template)) {
+      return { ok: false, error: 'shortcuts_error_suggestion_template' };
+    }
     const name = String(draft && draft.name ? draft.name : '').trim();
     const nextItem = SearchSiteSearchProviders.normalizeSiteSearchProvider({
       id: state.createId(),
@@ -397,6 +403,7 @@ function createSiteSearchModel() {
       key,
       name: name || key,
       template,
+      suggestionTemplate,
       category: draft && draft.category === 'searchEngine' ? 'searchEngine' : 'site'
     });
     if (!nextItem) {
@@ -433,6 +440,10 @@ function createSiteSearchModel() {
     if (!template || (!isBuiltinAiProvider && !template.includes('{query}'))) {
       return { ok: false, error: 'toast_error_template' };
     }
+    const suggestionTemplate = draft?.suggestionTemplate?.trim();
+    if (suggestionTemplate && (isBuiltinAiProvider || !getCustomSuggestionSource(suggestionTemplate, template))) {
+      return { ok: false, error: 'shortcuts_error_suggestion_template' };
+    }
     const normalizedKey = nextKeyRaw.toLowerCase();
     let custom = state.custom.filter(
       (entry) => String(entry.key || '').toLowerCase() !== normalizedKey
@@ -453,6 +464,7 @@ function createSiteSearchModel() {
       key: nextKeyRaw,
       name: String(draft && draft.name ? draft.name : '').trim() || nextKeyRaw,
       template,
+      suggestionTemplate,
       aliases: normalizeAliases(draft && draft.aliases ? draft.aliases : ''),
       category: isBuiltinAiProvider
         ? 'aiSearch'

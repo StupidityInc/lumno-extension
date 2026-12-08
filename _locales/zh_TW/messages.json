@@ -410,6 +410,21 @@
   "favicon_blacklist_clear": {
     "message": "清空排除規則"
   },
+  "settings_search_autocomplete_provider": {
+    "message": "自動完成提供者"
+  },
+  "settings_search_autocomplete_provider_help": {
+    "message": "使用網路提供者時，輸入中的查詢會傳送給該提供者。此設定只影響一般搜尋建議。"
+  },
+  "settings_search_autocomplete_local": {
+    "message": "裝置上的搜尋記錄"
+  },
+  "settings_search_autocomplete_off": {
+    "message": "關閉查詢建議"
+  },
+  "settings_search_autocomplete_engine": {
+    "message": "使用目前的網頁搜尋引擎"
+  },
   "search_result_priority_autocomplete": {
     "message": "補全優先"
   },
@@ -1492,6 +1507,15 @@
   },
   "shortcuts_label_name": {
     "message": "名稱"
+  },
+  "shortcuts_suggestion_template": {
+    "message": "自動完成網址（選填）"
+  },
+  "shortcuts_suggestion_template_help": {
+    "message": "在此網站的搜尋模式中，輸入中的查詢會傳送給該網站。請使用同源 HTTPS 網址，並將 {query} 用作查詢參數值。"
+  },
+  "shortcuts_error_suggestion_template": {
+    "message": "請使用同源 HTTPS 自動完成網址，並將 {query} 用作一個查詢參數值。"
   },
   "shortcuts_label_template": {
     "message": "搜尋連結"

@@ -89,8 +89,14 @@ function createRemoteSuggestions(deps: RemoteSuggestionsDeps) {
       updateSearchSuggestions([], requestQuery);
       return;
     }
-    if (searchMode.site && requestQuery) {
+    const site = searchMode.site;
+    if (site && requestQuery) {
       updateSearchSuggestions([], requestQuery);
+      suggestionSource.requestSite(requestQuery, 'overlay', site, (rows) => {
+        if (searchMode.site === site) {
+          updateSearchSuggestions(rows, requestQuery);
+        }
+      });
       return;
     }
     if (!requestQuery) {

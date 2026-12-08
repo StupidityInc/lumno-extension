@@ -16,6 +16,7 @@ import {
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
   numberShortcutInstantEnabled,
+  searchAutocompleteProvider,
   searchBlacklist,
   searchResultDisplayLimit,
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
@@ -38,7 +39,7 @@ import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 
 interface SettingsSyncDeps<Row> {
   modeActions: SearchModeActions<InputModeProvider>;
-  searchResults: Pick<SearchResults<Row>, 'lastResponse'>;
+  searchResults: Pick<SearchResults<Row>, 'lastResponse' | 'setLastEngineResponse'>;
   searchMode: Pick<SearchMode<InputModeProvider>, 'site' | 'local' | 'openTabs'>;
   searchQuery: SearchQuery;
   updateSearchSuggestions(rows: Row[], query: string, options?: { forceFullRerender?: boolean }): void;
@@ -126,6 +127,12 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   searchEngine.store.subscribe(refreshOverlaySuggestionsFromLastResponse);
 
   settings.follow([searchResultPriority, searchBlacklist, overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
+  settings.follow(searchAutocompleteProvider, () => {
+    searchResults.setLastEngineResponse([]);
+    if (searchQuery.text) {
+      requestOverlaySearchSuggestions(searchQuery.text);
+    }
+  });
   settings.follow(SHOWN_SEARCH_RESULT_SOURCE_SETTINGS, () => {
     const scope = searchMode.local;
     if (scope && !getShownSearchResultSourceTypes(settings).includes(scope.sourceType)) {

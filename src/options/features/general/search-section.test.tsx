@@ -25,6 +25,22 @@ const sourceValues = (host: HTMLElement) => getTags(host, '#_x_extension_search_
 afterEach(cleanUpOptionsViews);
 
 describe('Options General search results section', () => {
+  it('defaults to on-device autocomplete and saves a selected web provider', async () => {
+    const { host, settings, writes } = setUp();
+    const key = Settings.searchAutocompleteProvider.key;
+    await settings.settle();
+    const trigger = getTag(host, `[data-select="${key}"] ._x_extension_select_trigger_2024_unique_`, 'button');
+    expect(trigger.textContent).toContain('On-device search history');
+    act(() => trigger.click());
+    const option = getElement(document, `#${key}_control_menu [role="option"][data-value="duckduckgo"]`);
+    act(() => {
+      option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+      option.click();
+    });
+    await settings.settle();
+    expect(writes).toEqual([{ [key]: 'duckduckgo' }]);
+  });
+
   it('shows the stored types and never writes them back on its own', async () => {
     const { host, writes, settings } = setUp({ [SOURCE_TYPES_KEY]: ['bookmark', 'bogus'] });
     await settings.settle();

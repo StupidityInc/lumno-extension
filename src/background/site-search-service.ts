@@ -14,6 +14,7 @@ import { aggregateSearchAutoGroupEnabled, aggregateSearches } from '../domain/se
 import { getShortcutUrl, loadShortcutRules, waitForTabComplete, workerSettings } from './worker-context';
 import { buildDefaultSearchUrl, getDirectNavigationUrl } from './search/default-engine';
 import { getSearchEngineSuggestions } from './search/engine-suggestions';
+import { normalizeSearchEngineSuggestions } from '../domain/search/utils/engine-suggestions';
 import {
   abortSearchEngineSuggestionRequest,
   consumeSearchEngineSuggestionRequest,
@@ -362,23 +363,36 @@ export const SEARCH_MESSAGE_HANDLERS: HandlersFor<SearchAction> = Object.freeze(
   getSearchEngineSuggestions(request, sender, sendResponse) {
     const query = request.query;
     const requestKey = getSearchEngineSuggestionRequestKey(request, sender);
-    const requestRecord = consumeSearchEngineSuggestionRequest(requestKey, query);
+    const siteKey = request.siteKey;
+    if (siteKey !== undefined && (typeof siteKey !== 'string' || !siteKey)) {
+      sendResponse({ suggestions: [], aborted: false, hasRemoteSuggestions: false });
+      return;
+    }
+    const requestRecord = consumeSearchEngineSuggestionRequest(requestKey, query, siteKey);
     if (!requestRecord) {
       sendResponse({ suggestions: [], aborted: false, hasRemoteSuggestions: false });
       return;
     }
     const controller = requestRecord.controller;
-    getSearchEngineSuggestions(query, request.localSuggestions, {
-      signal: controller.signal,
-      rawEngineSuggestionsPromise: startSearchEngineSuggestionRequest(requestRecord),
-      searchFirst: request.searchFirst === true
-    }).then((suggestions) => {
+    const rawEngineSuggestionsPromise = startSearchEngineSuggestionRequest(requestRecord);
+    const response = siteKey === undefined
+      ? getSearchEngineSuggestions(query, request.localSuggestions, {
+        signal: controller.signal,
+        rawEngineSuggestionsPromise,
+        searchFirst: request.searchFirst === true
+      }).then((suggestions) => ({ suggestions, completions: undefined }))
+      : rawEngineSuggestionsPromise.then((items) => ({
+        suggestions: [],
+        completions: normalizeSearchEngineSuggestions(items, query, { limit: 5 })
+      }));
+    response.then(({ suggestions, completions }) => {
       const isCurrent = searchEngineSuggestionRequests.get(requestKey) === requestRecord;
       const hasRemoteSuggestions = isCurrent && !controller.signal.aborted && suggestions.some((suggestion) => (
         suggestion && suggestion.type === 'googleSuggest'
       ));
       sendResponse({
         suggestions: isCurrent && !controller.signal.aborted ? suggestions : [],
+        ...(completions && isCurrent && !controller.signal.aborted ? { completions } : {}),
         aborted: !isCurrent || controller.signal.aborted,
         hasRemoteSuggestions
       });

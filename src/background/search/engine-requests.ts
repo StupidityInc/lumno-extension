@@ -1,11 +1,15 @@
 // Suggestions from the default search engine: fetching them with a timeout,
 // and the requests a prefetch starts and the query that follows consumes.
 import type { MessageSender } from '../message-router';
-import { getSuggestionSource } from '../../domain/search/suggestion-parsers';
+import { getCustomSuggestionSource, getSuggestionSource } from '../../domain/search/suggestion-parsers';
 import type { SuggestionResponseKind } from '../../domain/search/suggestion-parsers';
 import type { EngineSuggestionRequest } from './types';
 import { defaultSearchEngineStateReady, getDefaultSearchEngineId } from './default-engine';
 import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
+import { normalizeEntries } from '../../domain/search/search-input-history';
+import { newtabPresentationMode, searchAutocompleteProvider, searchInputHistory, siteSearchCustom, siteSearchDisabled } from '../../domain/settings';
+import { workerSettings } from '../worker-context';
+import { loadSiteSearchProviders } from './site-search-providers';
 
 function getSearchEngineSuggestionRequestKey(request: { context?: unknown } | null | undefined, sender: MessageSender | null | undefined): string {
   const senderTabId = sender && sender.tab && typeof sender.tab.id === 'number'
@@ -26,33 +30,84 @@ const searchEngineSuggestionRequests = new Map<string, EngineSuggestionRequest>(
 
 // What a suggestion service answered, as JSON or as text; null or '' when
 // it did not answer.
-async function fetchSuggestionResponse(url: string, kind: SuggestionResponseKind, signal?: AbortSignal): Promise<unknown> {
+async function fetchSuggestionResponse(url: string, kind: SuggestionResponseKind, signal?: AbortSignal, custom = false): Promise<unknown> {
   const response = await fetch(url, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
+    redirect: 'error',
+    cache: 'no-store',
     ...(signal ? { signal } : {})
   });
   if (!response || !response.ok) {
     return kind === 'json' ? null : '';
   }
-  return kind === 'json' ? response.json() : response.text();
+  return custom ? readCustomResponse(response) : kind === 'json' ? response.json() : response.text();
 }
 
-async function fetchSearchSuggestionsForEngine(query: string, options?: { signal?: AbortSignal } | null): Promise<unknown[]> {
-  const source = getSuggestionSource(getDefaultSearchEngineId());
-  // A URL, host or path (the prefilled current page among them) stays local.
-  if (!query || !source || SearchDirectNavigation.isUrlLikeSearchQuery(query)) {
-    return [];
+async function readCustomResponse(response: Response): Promise<unknown> {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    return null;
   }
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
   try {
-    const signal = options && options.signal ? options.signal : undefined;
-    return source.read(await fetchSuggestionResponse(source.url(query), source.kind, signal));
-  } catch (_error) {
-    return [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) {
+        return JSON.parse(text + decoder.decode());
+      }
+      size += value.byteLength;
+      if (size > 64 * 1024) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
   }
 }
 
-async function fetchSearchEngineSuggestionsWithTimeout(query: string, externalSignal: AbortSignal | null | undefined): Promise<unknown[]> {
+function canSuggest(query: string): boolean {
+  // Commands and URL-like inputs, including prefilled page addresses, stay local.
+  return Boolean(query) && query.length <= 512 && !query.startsWith('/') &&
+    !SearchDirectNavigation.isUrlLikeSearchQuery(query);
+}
+
+async function fetchSearchSuggestionsForEngine(query: string, signal: AbortSignal, siteKey?: string): Promise<unknown[]> {
+  if (!canSuggest(query)) {
+    return [];
+  }
+  await workerSettings.ready;
+  if (signal.aborted) {
+    return [];
+  }
+  const selected = workerSettings.get(searchAutocompleteProvider);
+  if (siteKey === undefined && selected === 'local') {
+    if (workerSettings.get(newtabPresentationMode)) {
+      return [];
+    }
+    const prefix = query.toLowerCase();
+    return normalizeEntries(workerSettings.get(searchInputHistory)).reverse().filter((entry) => (
+      entry.toLowerCase().startsWith(prefix) && canSuggest(entry)
+    ));
+  }
+  const site = siteKey === undefined ? undefined : (await loadSiteSearchProviders())
+    .find((item) => item.key === siteKey && !item.disabled && !item.action);
+  const source = siteKey === undefined
+    ? getSuggestionSource(selected === 'engine' ? getDefaultSearchEngineId() : selected)
+    : site && getCustomSuggestionSource(site.suggestionTemplate, site.template || '');
+  if (!source || signal.aborted) {
+    return [];
+  }
+  const custom = siteKey !== undefined;
+  const reply = await fetchSuggestionResponse(source.url(query), source.kind, signal, custom);
+  return source.read(reply).filter((item) => typeof item === 'string' && item.length <= 512);
+}
+
+async function fetchSearchEngineSuggestionsWithTimeout(query: string, externalSignal: AbortSignal | null | undefined, siteKey?: string): Promise<unknown[]> {
   if (externalSignal && externalSignal.aborted) {
     return [];
   }
@@ -70,7 +125,7 @@ async function fetchSearchEngineSuggestionsWithTimeout(query: string, externalSi
       }, SEARCH_ENGINE_SUGGEST_TIMEOUT_MS);
     });
     return await Promise.race([
-      fetchSearchSuggestionsForEngine(query, { signal: requestController.signal }).catch(() => []),
+      fetchSearchSuggestionsForEngine(query, requestController.signal, siteKey).catch(() => []),
       timeoutPromise
     ]);
   } finally {
@@ -92,9 +147,7 @@ function shouldPrefetchSearchEngineSuggestions(
   const sourceTypes = request ? request.sourceTypes : undefined;
   const isScopedLocalSearch = Array.isArray(sourceTypes) && sourceTypes.length > 0;
   return (context === 'newtab' || context === 'overlay') &&
-    Boolean(normalizedQuery) &&
-    !normalizedQuery.startsWith('/') &&
-    !SearchDirectNavigation.isUrlLikeSearchQuery(normalizedQuery) &&
+    canSuggest(normalizedQuery) &&
     !isScopedLocalSearch;
 }
 
@@ -150,7 +203,7 @@ function startSearchEngineSuggestionRequest(record: EngineSuggestionRequest | nu
       if (record.controller.signal.aborted) {
         return [];
       }
-      return fetchSearchEngineSuggestionsWithTimeout(record.query, record.controller.signal);
+      return fetchSearchEngineSuggestionsWithTimeout(record.query, record.controller.signal, record.siteKey);
     })
     .catch((): unknown[] => []);
   record.promise = promise;
@@ -170,7 +223,7 @@ function startSearchEngineSuggestionRequest(record: EngineSuggestionRequest | nu
 function getOrCreateSearchEngineSuggestionRequest(
   requestKey: string,
   query: unknown,
-  options?: { consume?: boolean; startImmediately?: boolean; delayMs?: number } | null
+  options?: { consume?: boolean; startImmediately?: boolean; delayMs?: number; siteKey?: string } | null
 ): EngineSuggestionRequest | null {
   const normalizedQuery = String(query || '').trim();
   if (!normalizedQuery) {
@@ -179,7 +232,7 @@ function getOrCreateSearchEngineSuggestionRequest(
   }
   const settings = options && typeof options === 'object' ? options : {};
   const existing = searchEngineSuggestionRequests.get(requestKey);
-  if (existing && existing.query === normalizedQuery && !existing.controller.signal.aborted) {
+  if (existing && existing.query === normalizedQuery && existing.siteKey === settings.siteKey && !existing.controller.signal.aborted) {
     if (settings.consume === true) {
       existing.consumed = true;
       if (existing.releaseTimer !== null) {
@@ -198,6 +251,7 @@ function getOrCreateSearchEngineSuggestionRequest(
   const record: EngineSuggestionRequest = {
     requestKey,
     query: normalizedQuery,
+    siteKey: settings.siteKey,
     controller: new AbortController(),
     startTimer: null,
     releaseTimer: null,
@@ -223,13 +277,17 @@ function scheduleSearchEngineSuggestionPrefetch(requestKey: string, query: unkno
   });
 }
 
-function consumeSearchEngineSuggestionRequest(requestKey: string, query: unknown): EngineSuggestionRequest | null {
+function consumeSearchEngineSuggestionRequest(requestKey: string, query: unknown, siteKey?: string): EngineSuggestionRequest | null {
   return getOrCreateSearchEngineSuggestionRequest(requestKey, query, {
     consume: true,
-    startImmediately: true
+    startImmediately: true,
+    siteKey
   });
 }
 
+workerSettings.subscribe([searchAutocompleteProvider, newtabPresentationMode, siteSearchCustom, siteSearchDisabled], () => {
+  searchEngineSuggestionRequests.forEach((_request, key) => abortSearchEngineSuggestionRequest(key));
+});
 
 export {
   abortSearchEngineSuggestionRequest,
