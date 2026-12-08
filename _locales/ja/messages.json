@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "単位換算"
   },
+  "settings_quick_answers_default_units": {
+    "message": "既定の単位系"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "自動"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "メートル法"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "米国慣用単位"
+  },
   "settings_quick_answers_units_help": {
     "message": "長さ、温度、質量、体積、速度、時間を換算できます。5 km または 72 F to C を試してください。"
   },
@@ -1452,7 +1464,7 @@
     "message": "詳細を自動で開く"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "入力中に色の形式、単位換算、元素の情報を検索結果の上に表示します。"
+    "message": "入力中に色の形式、換算先を指定した単位換算、元素情報を表示します。既定の換算の詳細は手動で開きます。"
   },
   "settings_quick_answers_color_format": {
     "message": "入力欄の横に表示する色の形式"

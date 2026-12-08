@@ -1,13 +1,13 @@
 import { isColorInput, readColor } from './quick-answer-colors';
 import { findElements, isElementInput } from './quick-answer-elements';
-import { convertUnits, isUnitInput } from './quick-answer-units';
+import { convertUnits, isUnitInput, type UnitPreference } from './quick-answer-units';
 
 type QuickAnswerKind = 'calculator' | 'color' | 'units' | 'element';
 type QuickAnswerOptions = Readonly<Record<QuickAnswerKind, boolean>>;
 type QuickAnswer =
   | { kind: 'calculator'; value: string }
   | { kind: 'color'; value: string; color: NonNullable<ReturnType<typeof readColor>> }
-  | { kind: 'units'; value: string; source: string; values: string[] }
+  | { kind: 'units'; value: string; source: string; values: string[]; explicitTarget: boolean }
   | { kind: 'element'; value: string; elements: ReturnType<typeof findElements> };
 
 const MAX_INPUT_LENGTH = 128;
@@ -99,7 +99,7 @@ function calculate(text: string): number {
   return hasOperation && index === tokens.length ? result : NaN;
 }
 
-function getQuickAnswer(input: string, options: QuickAnswerOptions): QuickAnswer | null {
+function getQuickAnswer(input: string, options: QuickAnswerOptions, unitPreference: UnitPreference = 'automatic'): QuickAnswer | null {
   const text = input.trim();
   const kind = classifyQuickAnswer(text, options);
   if (kind === 'calculator') {
@@ -111,7 +111,7 @@ function getQuickAnswer(input: string, options: QuickAnswerOptions): QuickAnswer
     return color ? { kind, value: color.formats.hex, color } : null;
   }
   if (kind === 'units') {
-    const conversion = convertUnits(text);
+    const conversion = convertUnits(text, unitPreference);
     return conversion ? { kind, value: conversion.values[0], ...conversion } : null;
   }
   if (kind === 'element') {

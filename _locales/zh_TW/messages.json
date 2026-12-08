@@ -1418,6 +1418,18 @@
   "settings_quick_answers_units": {
     "message": "單位換算"
   },
+  "settings_quick_answers_default_units": {
+    "message": "預設單位制"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "自動"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "公制"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "美制單位"
+  },
   "settings_quick_answers_units_help": {
     "message": "換算長度、溫度、質量、體積、速度和時間。試試 5 km 或 72 F to C。"
   },
@@ -1443,7 +1455,7 @@
     "message": "自動展開詳細資訊"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "輸入時在搜尋結果上方顯示色彩格式、單位換算和元素詳細資訊。"
+    "message": "輸入時顯示色彩格式、指定目標單位的換算和元素詳細資訊。預設換算的詳細資訊需手動開啟。"
   },
   "settings_quick_answers_color_format": {
     "message": "輸入框旁的色彩格式"

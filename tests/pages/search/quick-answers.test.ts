@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { forkFeaturesEnabled, quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview, quickAnswerElement, quickAnswerSize, quickAnswerUnits } from '../../../src/domain/settings/fork';
+import {
+  forkFeaturesEnabled, quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview,
+  quickAnswerElement, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
+} from '../../../src/domain/settings/fork';
 import { SURFACES, openSearchSurface } from './surfaces';
 
 describe.each(SURFACES)('%s quick answers', (name) => {
@@ -67,6 +70,24 @@ describe.each(SURFACES)('%s quick answers', (name) => {
     expect(panel?.getAttribute('data-size')).toBe('small');
     expect(panel?.querySelector('.x-lumno-quick-answer__sample span')).not.toBeNull();
     expect(Array.from(panel?.querySelectorAll('dt') ?? [], (element) => element.textContent)).toEqual(['HEX', 'RGB', 'HSL', 'HWB']);
+  });
+
+  it('shows the default conversion inline and opens its table only on request', async () => {
+    const surface = await openSearchSurface(name, { local: {
+      [quickAnswerUnits.key]: true, [quickAnswerUnitPreference.key]: 'metric', [quickAnswerAutoDetails.key]: true
+    } });
+    const details = () => surface.root().querySelector('.x-lumno-quick-answer__panel[data-kind="units"]');
+
+    await surface.type('5 km to mi');
+    expect(details()?.querySelector('dd')?.textContent).toBe('3.10686 mi');
+    await surface.type('5 km');
+    expect(surface.root().querySelector('output[data-quick-answer="units"]')?.textContent).toBe('= 5000 m');
+    expect(details()).toBeNull();
+
+    const trigger = surface.root().querySelector('button[data-quick-answer-details]');
+    if (!trigger) throw new Error('Expected the conversion details trigger');
+    surface.click(trigger);
+    expect(details()?.querySelector('dd')?.textContent).toBe('5000 m');
   });
 
   it('hides enabled previews while fork features are paused', async () => {

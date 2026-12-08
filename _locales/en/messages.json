@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "Unit conversions"
   },
+  "settings_quick_answers_default_units": {
+    "message": "Default unit system"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "Automatic"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "Metric"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "US customary"
+  },
   "settings_quick_answers_units_help": {
     "message": "Convert length, temperature, mass, volume, speed, and time. Try 5 km or 72 F to C."
   },
@@ -1452,7 +1464,7 @@
     "message": "Open details automatically"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "Show color formats, unit equivalents, and element details above search results as you type."
+    "message": "Show color formats, explicit unit conversions, and element details while typing. Open default conversions manually."
   },
   "settings_quick_answers_color_format": {
     "message": "Color format beside input"

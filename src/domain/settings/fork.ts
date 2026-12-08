@@ -2,6 +2,7 @@ import { defineSetting } from './define';
 import type { Setting } from './define';
 import type { QuickAnswerOptions } from '../search/quick-answers';
 import { QUICK_ANSWER_COLOR_FORMATS } from '../search/quick-answer-colors';
+import { UNIT_PREFERENCES } from '../search/quick-answer-units';
 import { flag, oneOf } from './schema';
 
 export const forkFeaturesEnabled = defineSetting({
@@ -39,6 +40,10 @@ export const quickAnswerColorPreview = defineSetting({
 
 export const quickAnswerAutoDetails = defineSetting({
   key: '_x_extension_quick_answer_auto_details_2026_unique_', area: 'device', schema: flag(false)
+});
+
+export const quickAnswerUnitPreference = defineSetting({
+  key: '_x_extension_quick_answer_unit_preference_2026_unique_', area: 'device', schema: oneOf(UNIT_PREFERENCES, 'automatic')
 });
 
 export const QUICK_ANSWER_SETTINGS = [quickAnswerCalculator, quickAnswerColor, quickAnswerUnits, quickAnswerElement] as const;

@@ -1,4 +1,8 @@
-import { forkFeaturesEnabled, QUICK_ANSWER_COLOR_PREVIEWS, QUICK_ANSWER_SIZES, quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview, quickAnswerElement, quickAnswerSize, quickAnswerUnits } from '../../../domain/settings/fork';
+import { UNIT_PREFERENCES } from '../../../domain/search/quick-answer-units';
+import {
+  forkFeaturesEnabled, QUICK_ANSWER_COLOR_PREVIEWS, QUICK_ANSWER_SIZES, quickAnswerAutoDetails, quickAnswerCalculator,
+  quickAnswerColor, quickAnswerColorPreview, quickAnswerElement, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
+} from '../../../domain/settings/fork';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useMessages, useOptionsPage } from '../../app/context';
 import { saveSetting } from '../../app/save-setting';
@@ -12,6 +16,13 @@ export function QuickAnswersSection() {
   const size = useSetting(settingsStore, quickAnswerSize);
   const colorPreview = useSetting(settingsStore, quickAnswerColorPreview);
   const colorsEnabled = useSetting(settingsStore, quickAnswerColor);
+  const unitsEnabled = useSetting(settingsStore, quickAnswerUnits);
+  const unitPreference = useSetting(settingsStore, quickAnswerUnitPreference);
+  const unitLabels = {
+    automatic: t('settings_quick_answers_default_units_automatic', 'Automatic'),
+    metric: t('settings_quick_answers_default_units_metric', 'Metric'),
+    us: t('settings_quick_answers_default_units_us', 'US customary')
+  };
   const sizeLabels = {
     small: t('settings_quick_answers_size_small', 'Small'),
     large: t('settings_quick_answers_size_large', 'Large')
@@ -31,7 +42,7 @@ export function QuickAnswersSection() {
     },
     {
       setting: quickAnswerUnits,
-      checked: useSetting(settingsStore, quickAnswerUnits),
+      checked: unitsEnabled,
       title: t('settings_quick_answers_units', 'Unit conversions'),
       description: t('settings_quick_answers_units_help', 'Convert length, temperature, mass, volume, speed, and time. Try 5 km or 72 F to C.')
     },
@@ -45,7 +56,7 @@ export function QuickAnswersSection() {
       setting: quickAnswerAutoDetails,
       checked: useSetting(settingsStore, quickAnswerAutoDetails),
       title: t('settings_quick_answers_auto_details', 'Open details automatically'),
-      description: t('settings_quick_answers_auto_details_help', 'Show color formats, unit equivalents, and element details above search results as you type.')
+      description: t('settings_quick_answers_auto_details_help', 'Show color formats, explicit unit conversions, and element details while typing. Open default conversions manually.')
     }
   ];
 
@@ -90,6 +101,19 @@ export function QuickAnswersSection() {
         }} options={{
           getViewportTopInset,
           onSelect: (value) => saveSetting(settingsStore, quickAnswerColorPreview, quickAnswerColorPreview.parse(value))
+        }} />
+      </div>
+      <div className="_x_extension_setting_row_2024_unique_ _x_extension_setting_row_compact_2024_unique_">
+        <SettingTitle id="lumno-quick-answer-unit-title" title={t('settings_quick_answers_default_units', 'Default unit system')} />
+        <SettingSelect model={{
+          id: quickAnswerUnitPreference.key,
+          labelledBy: 'lumno-quick-answer-unit-title',
+          disabled: !enabled || !unitsEnabled,
+          value: unitPreference,
+          items: UNIT_PREFERENCES.map((value) => ({ value, label: unitLabels[value], labelKey: `settings_quick_answers_default_units_${value}` }))
+        }} options={{
+          getViewportTopInset,
+          onSelect: (value) => saveSetting(settingsStore, quickAnswerUnitPreference, quickAnswerUnitPreference.parse(value))
         }} />
       </div>
     </section>

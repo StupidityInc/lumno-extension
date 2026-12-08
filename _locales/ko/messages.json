@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "단위 변환"
   },
+  "settings_quick_answers_default_units": {
+    "message": "기본 단위계"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "자동"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "미터법"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "미국 관용 단위"
+  },
   "settings_quick_answers_units_help": {
     "message": "길이, 온도, 질량, 부피, 속도, 시간을 변환합니다. 5 km 또는 72 F to C를 입력해 보세요."
   },
@@ -1452,7 +1464,7 @@
     "message": "세부정보 자동 열기"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "입력하는 동안 색상 형식, 단위 변환 결과, 원소 정보를 검색 결과 위에 표시합니다."
+    "message": "입력하는 동안 색상 형식, 대상 단위를 지정한 변환, 원소 정보를 표시합니다. 기본 변환의 상세 정보는 직접 엽니다."
   },
   "settings_quick_answers_color_format": {
     "message": "입력란 옆 색상 형식"

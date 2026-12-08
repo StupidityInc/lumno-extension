@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "Перевод единиц"
   },
+  "settings_quick_answers_default_units": {
+    "message": "Система единиц по умолчанию"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "Автоматически"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "Метрическая"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "Единицы США"
+  },
   "settings_quick_answers_units_help": {
     "message": "Переводите единицы длины, температуры, массы, объёма, скорости и времени. Попробуйте 5 km или 72 F to C."
   },
@@ -1452,7 +1464,7 @@
     "message": "Открывать сведения автоматически"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "Показывает форматы цветов, перевод единиц и данные элементов над результатами во время ввода."
+    "message": "Показывает форматы цветов, переводы с указанной единицей и данные элементов при вводе. Переводы по умолчанию открываются вручную."
   },
   "settings_quick_answers_color_format": {
     "message": "Формат цвета рядом с вводом"

@@ -171,8 +171,20 @@
   font-size: 14px;
 }
 
-.x-lumno-quick-answer__list { margin: 0; }
-.x-lumno-quick-answer__list dt { margin-bottom: 7px; }
+.x-lumno-quick-answer__panel:is([data-kind="units"], [data-kind="element"]) {
+  width: calc(100% - 24px);
+  resize: none;
+  direction: ltr;
+}
+
+.x-lumno-quick-answer__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.x-lumno-quick-answer__list dt { grid-column: 1 / -1; margin-bottom: 3px; }
 .x-lumno-quick-answer__list dd {
   margin: 0;
   padding: 4px 0;

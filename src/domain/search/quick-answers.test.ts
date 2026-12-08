@@ -52,7 +52,15 @@ describe('quick answers', () => {
     ['12 IN to ft', '1 ft'], ['32°F to °C', '0 °C'], ['2 lb to kg', '0.907185 kg'], ['1 gal to L', '3.78541 L'],
     ['2h to min', '120 min'], ['60 mph to km/h', '96.5606 km/h']
   ])('converts %s', (query, value) => {
-    expect(getQuickAnswer(query, enabled)).toMatchObject({ kind: 'units', value });
+    expect(getQuickAnswer(query, enabled, 'metric')).toMatchObject({ kind: 'units', value, explicitTarget: true });
+  });
+
+  it('chooses the default target from the source unit and preferred system', () => {
+    expect(getQuickAnswer('5 km', enabled)).toMatchObject({ value: '3.10686 mi', explicitTarget: false });
+    expect(getQuickAnswer('5 km to', enabled)).toMatchObject({ value: '3.10686 mi', explicitTarget: false });
+    expect(getQuickAnswer('5 km', enabled, 'metric')).toMatchObject({ value: '5000 m' });
+    expect(getQuickAnswer('20 C', enabled, 'us')).toMatchObject({ value: '68 °F' });
+    expect(getQuickAnswer('2 h', enabled, 'us')).toMatchObject({ value: '120 min' });
   });
 
   it('offers equivalents from the same group and handles incomplete inputs', () => {

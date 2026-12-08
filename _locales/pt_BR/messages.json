@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "Conversão de unidades"
   },
+  "settings_quick_answers_default_units": {
+    "message": "Sistema de unidades padrão"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "Automático"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "Métrico"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "Unidades dos EUA"
+  },
   "settings_quick_answers_units_help": {
     "message": "Converta comprimento, temperatura, massa, volume, velocidade e tempo. Experimente 5 km ou 72 F to C."
   },
@@ -1452,7 +1464,7 @@
     "message": "Abrir detalhes automaticamente"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "Mostra formatos de cor, conversões e dados de elementos acima dos resultados enquanto você digita."
+    "message": "Mostra formatos de cor, conversões com unidade de destino e dados de elementos ao digitar. Abra manualmente as conversões padrão."
   },
   "settings_quick_answers_color_format": {
     "message": "Formato de cor ao lado da entrada"

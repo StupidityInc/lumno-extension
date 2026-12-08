@@ -256,6 +256,21 @@ describe('Options page storage wiring', () => {
     expect(trigger.textContent).toContain('RGB');
   });
 
+  it('saves the default unit system for quick conversions', async () => {
+    const chrome = await bootOptionsPage({}, { [SETTINGS.quickAnswerUnits.key]: true });
+    const key = SETTINGS.quickAnswerUnitPreference.key;
+    const trigger = getTag(document, `[data-select="${key}"] ._x_extension_select_trigger_2024_unique_`, 'button');
+    expect(trigger.textContent).toContain('Automatic');
+    await act(async () => { trigger.click(); });
+    const metric = getElement(document, `#${key}_control_menu [role="option"][data-value="metric"]`);
+    await act(async () => {
+      metric.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+      metric.click();
+    });
+    await vi.waitFor(() => expect(chrome.storage.local.values[key]).toBe('metric'));
+    expect(trigger.textContent).toContain('Metric');
+  });
+
   it('pauses the marked settings from the Fork features tab and preserves their values', async () => {
     const settings = SETTINGS;
     const chrome = await bootOptionsPage({

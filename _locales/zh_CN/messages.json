@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "单位换算"
   },
+  "settings_quick_answers_default_units": {
+    "message": "默认单位制"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "自动"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "公制"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "美制单位"
+  },
   "settings_quick_answers_units_help": {
     "message": "换算长度、温度、质量、体积、速度和时间。试试 5 km 或 72 F to C。"
   },
@@ -1452,7 +1464,7 @@
     "message": "自动展开详情"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "输入时在搜索结果上方显示颜色格式、单位换算和元素详情。"
+    "message": "在输入时显示颜色格式、指定目标单位的换算和元素详情。默认换算的详情需手动打开。"
   },
   "settings_quick_answers_color_format": {
     "message": "输入框旁的颜色格式"

@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "Einheiten umrechnen"
   },
+  "settings_quick_answers_default_units": {
+    "message": "Standardsystem für Einheiten"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "Automatisch"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "Metrisch"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "US-Einheiten"
+  },
   "settings_quick_answers_units_help": {
     "message": "Rechne Länge, Temperatur, Masse, Volumen, Geschwindigkeit und Zeit um. Probiere 5 km oder 72 F to C."
   },
@@ -1452,7 +1464,7 @@
     "message": "Details automatisch öffnen"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "Zeigt beim Tippen Farbformate, umgerechnete Einheiten und Elementdaten über den Suchergebnissen."
+    "message": "Zeigt beim Tippen Farbformate, explizite Umrechnungen und Elementdaten. Standardumrechnungen lassen sich manuell öffnen."
   },
   "settings_quick_answers_color_format": {
     "message": "Farbformat neben der Eingabe"

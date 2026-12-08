@@ -1427,6 +1427,18 @@
   "settings_quick_answers_units": {
     "message": "Conversion d’unités"
   },
+  "settings_quick_answers_default_units": {
+    "message": "Système d’unités par défaut"
+  },
+  "settings_quick_answers_default_units_automatic": {
+    "message": "Automatique"
+  },
+  "settings_quick_answers_default_units_metric": {
+    "message": "Métrique"
+  },
+  "settings_quick_answers_default_units_us": {
+    "message": "Unités américaines"
+  },
   "settings_quick_answers_units_help": {
     "message": "Convertissez longueurs, températures, masses, volumes, vitesses et durées. Essayez 5 km ou 72 F to C."
   },
@@ -1452,7 +1464,7 @@
     "message": "Ouvrir les détails automatiquement"
   },
   "settings_quick_answers_auto_details_help": {
-    "message": "Affiche les formats de couleur, les conversions et les données des éléments au-dessus des résultats pendant la saisie."
+    "message": "Affiche les formats de couleur, les conversions avec unité cible et les données des éléments pendant la saisie. Ouvrez les conversions par défaut manuellement."
   },
   "settings_quick_answers_color_format": {
     "message": "Format de couleur à côté de la saisie"

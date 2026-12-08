@@ -3,7 +3,10 @@ import { createPortal } from 'react-dom';
 import { QUICK_ANSWER_COLOR_FORMATS } from '../../../domain/search/quick-answer-colors';
 import { getQuickAnswer, type QuickAnswer } from '../../../domain/search/quick-answers';
 import { motionEffectsEnabled } from '../../../domain/settings/appearance';
-import { forkFeaturesEnabled, quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview, quickAnswerElement, quickAnswerSize, quickAnswerUnits } from '../../../domain/settings/fork';
+import {
+  forkFeaturesEnabled, quickAnswerAutoDetails, quickAnswerCalculator, quickAnswerColor, quickAnswerColorPreview,
+  quickAnswerElement, quickAnswerSize, quickAnswerUnitPreference, quickAnswerUnits
+} from '../../../domain/settings/fork';
 import type { SettingsStore } from '../../../platform/settings-store';
 import type { SearchQuery } from '../../search-panel/search-query';
 import type { Store } from '../../state/store';
@@ -87,7 +90,7 @@ function ExpandableAnswer({ answer, config, size, colorPreview, autoDetails }: {
       <RemixIcon name="ri-arrow-down-s-line" size={14} />
     </button>
     {open && createPortal(
-      <div className="x-lumno-quick-answer__panel" data-size={size} id={panelId} key={size}>
+      <div className="x-lumno-quick-answer__panel" data-kind={answer.kind} data-size={size} id={panelId} key={size}>
         <AnswerDetails answer={answer} t={config.t} />
       </div>,
       config.detailsHost
@@ -104,6 +107,7 @@ export function QuickAnswerPreview({ config, menu }: { config: QuickAnswerConfig
   const calculator = useSetting(settings, quickAnswerCalculator);
   const color = useSetting(settings, quickAnswerColor);
   const units = useSetting(settings, quickAnswerUnits);
+  const unitPreference = useSetting(settings, quickAnswerUnitPreference);
   const element = useSetting(settings, quickAnswerElement);
   const size = useSetting(settings, quickAnswerSize);
   const colorPreview = useSetting(settings, quickAnswerColorPreview);
@@ -111,13 +115,15 @@ export function QuickAnswerPreview({ config, menu }: { config: QuickAnswerConfig
   const motion = useSetting(settings, motionEffectsEnabled);
   if (!enabled || site || local || openTabs || menuModel.open) return null;
 
-  const answer = getQuickAnswer(raw, { calculator, color, units, element });
+  const answer = getQuickAnswer(raw, { calculator, color, units, element }, unitPreference);
   if (!answer) return null;
+  const canAutoOpen = answer.kind !== 'units' || answer.explicitTarget;
   return (
     <div className="x-lumno-quick-answer" data-size={size} data-motion={motion ? 'true' : undefined} dir="ltr">
       {answer.kind === 'calculator'
         ? <QuickAnswerValue answer={answer} colorPreview={colorPreview} />
-        : <ExpandableAnswer key={`${answer.kind}:${autoDetails}`} answer={answer} config={config} size={size} colorPreview={colorPreview} autoDetails={autoDetails} />}
+        : <ExpandableAnswer key={`${answer.kind}:${canAutoOpen}:${autoDetails}`} answer={answer} config={config}
+          size={size} colorPreview={colorPreview} autoDetails={canAutoOpen && autoDetails} />}
     </div>
   );
 }
